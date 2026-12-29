@@ -4,6 +4,7 @@
  */
 
 import { PRESS_START_2P_FONT_BASE64 } from './fontData';
+import { getLetterWidth, isProportional } from './fontWidths';
 import { glyphPath, hasGlyph } from './quest/pixel';
 
 export interface SvgOptions {
@@ -47,6 +48,15 @@ function parseTextLines(text: string): string[] {
     .filter((line) => line.length > 0);
 }
 
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+/**
+ * Split into characters as a reader sees them, so an emoji made of several code points stays whole
+ */
+function splitChars(line: string): string[] {
+  return Array.from(segmenter.segment(line), ({ segment }) => segment);
+}
+
 /**
  * Validate and normalize HEX color
  */
@@ -74,8 +84,12 @@ function getCharDuration(speed: number): number {
  * Advance width of a character in em
  */
 function getCharWidth(char: string, font: string): number {
-  // Press Start 2P and CJK characters are square; other fonts are assumed monospace
-  return font === 'Press Start 2P' || char.charCodeAt(0) >= 0x2e80 ? 1 : 0.6;
+  // Press Start 2P, CJK characters and emoji are square
+  const isSquare =
+    font === 'Press Start 2P' ||
+    char.charCodeAt(0) >= 0x2e80 ||
+    /\p{Emoji_Presentation}|\uFE0F/u.test(char);
+  return isSquare ? 1 : getLetterWidth(char, font);
 }
 
 /**
@@ -84,34 +98,44 @@ function getCharWidth(char: string, font: string): number {
 export function generateTypingSvg(options: Partial<SvgOptions>): string {
   const opts: SvgOptions = { ...defaultOptions, ...options };
 
-  const lines = parseTextLines(opts.text);
+  const lines = parseTextLines(opts.text).map(splitChars);
   const color = normalizeColor(opts.color);
   const bg = normalizeColor(opts.bg);
   const charDuration = getCharDuration(opts.speed);
   const font = escapeXml(opts.font);
 
-  // Shrink the text if the longest line would not fit the requested width
+  // Shrink the text if it would not fit the requested size: first the longest line, then all lines
   const widestLine = Math.max(
     0,
-    ...lines.map((line) => line.split('').reduce((sum, c) => sum + getCharWidth(c, opts.font), 0))
+    ...lines.map((line) => line.reduce((sum, c) => sum + getCharWidth(c, opts.font), 0))
   );
   if (widestLine * opts.fontSize > opts.width) {
     opts.fontSize = Math.max(1, Math.floor((opts.width * 0.96) / widestLine));
   }
 
+  const lineSpacing = 1.5;
+  if (lines.length * lineSpacing * opts.fontSize > opts.height) {
+    opts.fontSize = Math.max(1, Math.floor(opts.height / (lines.length * lineSpacing)));
+  }
+
   // Calculate height per line
-  const lineHeight = opts.fontSize * 1.5;
+  const lineHeight = opts.fontSize * lineSpacing;
   const totalTextHeight = lines.length * lineHeight;
   const startY = (opts.height - totalTextHeight) / 2 + opts.fontSize;
+
+  // Where a proportional font is not installed, squeeze its substitute into the same space
+  const proportional = isProportional(opts.font);
+  const fallbackFont = proportional ? 'sans-serif' : 'monospace';
+  const fitWidth = (width: number) =>
+    proportional ? `textLength="${width}" lengthAdjust="spacingAndGlyphs"` : '';
 
   // Generate animation for each line
   const textElements: string[] = [];
   const cursorPositions: Array<{ x: number; y: number; time: number }> = [];
   let totalDelay = 0;
 
-  lines.forEach((line, lineIndex) => {
+  lines.forEach((chars, lineIndex) => {
     const y = startY + lineIndex * lineHeight;
-    const chars = line.split('');
 
     // Calculate X position for each character
     const charWidths = chars.map((char) => getCharWidth(char, opts.font) * opts.fontSize);
@@ -142,7 +166,8 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
       />`;
 
       // Press Start 2P has no Japanese glyphs, so draw those as 8x8 bitmaps
-      const isBitmap = opts.font === 'Press Start 2P' && char.charCodeAt(0) > 0xff && hasGlyph(char);
+      const isBitmap =
+        opts.font === 'Press Start 2P' && char.charCodeAt(0) > 0xff && hasGlyph(char);
 
       textElements.push(
         isBitmap
@@ -155,8 +180,9 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
       x="${x}"
       y="${y}"
       fill="#${color}"
-      font-family="'${font}', monospace"
+      font-family="'${font}', ${fallbackFont}"
       font-size="${opts.fontSize}"
+      ${fitWidth(charWidth)}
       opacity="0"
     >
       ${displayChar}
@@ -194,12 +220,8 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
 
   // Generate positions and times for animate values attribute
   const xValues = cursorPositions.map((pos) => pos.x).join(';');
-  const yValues = cursorPositions
-    .map((pos) => pos.y - cursorHeight + 4)
-    .join(';');
-  const keyTimes = cursorPositions
-    .map((pos) => (pos.time / totalDuration).toFixed(3))
-    .join(';');
+  const yValues = cursorPositions.map((pos) => pos.y - cursorHeight + 4).join(';');
+  const keyTimes = cursorPositions.map((pos) => (pos.time / totalDuration).toFixed(3)).join(';');
 
   const cursor = `
     <rect

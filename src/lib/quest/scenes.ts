@@ -40,7 +40,7 @@ export type SceneQuery = Record<string, string | undefined>;
 
 function int(value: string | undefined, fallback: number, max = 9999999): number {
   const parsed = parseInt(value ?? '', 10);
-  return isNaN(parsed) ? fallback : Math.max(0, Math.min(max, parsed));
+  return Math.max(0, Math.min(max, isNaN(parsed) ? fallback : parsed));
 }
 
 function rightText(str: string, right: number, y: number, fill?: string): string {
@@ -337,12 +337,14 @@ export function generateChestSvg({ lang, char }: SceneQuery): string {
       .join('') + during(standing(walk[0], heroX, palette), empty, cycle, cycle),
     [
       [0, 0, 0],
-      ...[open + 0.2, open + 0.7].flatMap((from): Array<[number, number, number]> => [
-        [from, 0, -6],
-        [from + 0.1, 0, -10],
-        [from + 0.2, 0, -6],
-        [from + 0.3, 0, 0],
-      ]),
+      ...[open + 0.2, open + 0.7].flatMap(
+        (from): Array<[number, number, number]> => [
+          [from, 0, -6],
+          [from + 0.1, 0, -10],
+          [from + 0.2, 0, -6],
+          [from + 0.3, 0, 0],
+        ]
+      ),
     ],
     cycle
   );
