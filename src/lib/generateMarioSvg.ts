@@ -278,7 +278,7 @@ export function getSkillIconName(tech: string): string {
 /**
  * Get color corresponding to tech name
  */
-function getTechColor(tech: string): { bg: string; text: string } {
+export function getTechColor(tech: string): { bg: string; text: string } {
   const colors: Record<string, { bg: string; text: string }> = {
     React: { bg: '#61DAFB', text: '#000000' },
     Vue: { bg: '#4FC08D', text: '#000000' },
