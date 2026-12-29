@@ -50,13 +50,13 @@ GitHubのプロフィールを、8ビットRPG風の画面にできます。フ�
 
 <table>
   <tr>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=hero&amp;name=%E3%82%86%E3%81%86%E3%81%97%E3%82%83" width="260" alt="ゆうしゃ" /><br /><code>char=hero</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=mage&amp;name=%E3%81%BE%E3%81%BB%E3%81%86%E3%81%A4%E3%81%8B%E3%81%84" width="260" alt="まほうつかい" /><br /><code>char=mage</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=warrior&amp;name=%E3%81%9B%E3%82%93%E3%81%97" width="260" alt="せんし" /><br /><code>char=warrior</code></td>
+    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=hero&amp;name=%E3%82%86%E3%81%86%E3%81%97%E3%82%83" width="260" alt="ゆうしゃ" /><br /><code>char=hero</code></td>
+    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=mage&amp;name=%E3%81%BE%E3%81%BB%E3%81%86%E3%81%A4%E3%81%8B%E3%81%84" width="260" alt="まほうつかい" /><br /><code>char=mage</code></td>
+    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=warrior&amp;name=%E3%81%9B%E3%82%93%E3%81%97" width="260" alt="せんし" /><br /><code>char=warrior</code></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=ninja&amp;name=%E3%81%AB%E3%82%93%E3%81%98%E3%82%83" width="260" alt="にんじゃ" /><br /><code>char=ninja</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=fighter&amp;name=%E3%81%8B%E3%81%8F%E3%81%A8%E3%81%86%E3%81%8B" width="260" alt="かくとうか" /><br /><code>char=fighter</code></td>
+    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=ninja&amp;name=%E3%81%AB%E3%82%93%E3%81%98%E3%82%83" width="260" alt="にんじゃ" /><br /><code>char=ninja</code></td>
+    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?char=fighter&amp;name=%E3%81%8B%E3%81%8F%E3%81%A8%E3%81%86%E3%81%8B" width="260" alt="かくとうか" /><br /><code>char=fighter</code></td>
   </tr>
 </table>
 
@@ -66,20 +66,22 @@ GitHubでは画像1枚にリンクを1つしか付けられないため、連絡
 
 <table>
   <tr>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=x" width="120" alt="x" /><br /><code>icon=x</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=mail" width="120" alt="mail" /><br /><code>icon=mail</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=github" width="120" alt="github" /><br /><code>icon=github</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=web" width="120" alt="web" /><br /><code>icon=web</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=linkedin" width="120" alt="linkedin" /><br /><code>icon=linkedin</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=discord" width="120" alt="discord" /><br /><code>icon=discord</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=x" width="120" alt="x" /><br /><code>icon=x</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=mail" width="120" alt="mail" /><br /><code>icon=mail</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=github" width="120" alt="github" /><br /><code>icon=github</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=web" width="120" alt="web" /><br /><code>icon=web</code></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=youtube" width="120" alt="youtube" /><br /><code>icon=youtube</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=instagram" width="120" alt="instagram" /><br /><code>icon=instagram</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=bluesky" width="120" alt="bluesky" /><br /><code>icon=bluesky</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=zenn" width="120" alt="zenn" /><br /><code>icon=zenn</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=qiita" width="120" alt="qiita" /><br /><code>icon=qiita</code></td>
-    <td align="center" valign="top"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=note" width="120" alt="note" /><br /><code>icon=note</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=linkedin" width="120" alt="linkedin" /><br /><code>icon=linkedin</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=discord" width="120" alt="discord" /><br /><code>icon=discord</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=youtube" width="120" alt="youtube" /><br /><code>icon=youtube</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=instagram" width="120" alt="instagram" /><br /><code>icon=instagram</code></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=bluesky" width="120" alt="bluesky" /><br /><code>icon=bluesky</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=zenn" width="120" alt="zenn" /><br /><code>icon=zenn</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=qiita" width="120" alt="qiita" /><br /><code>icon=qiita</code></td>
+    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?icon=note" width="120" alt="note" /><br /><code>icon=note</code></td>
   </tr>
 </table>
 
