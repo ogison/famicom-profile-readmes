@@ -42,7 +42,13 @@ Turn your GitHub profile into an 8-bit RPG. This API returns Famicom-style anima
   </tr>
 </table>
 
-To see them combined into one profile, open the finished example in [English](examples/quest-profile/README.en.md) or [Japanese](examples/quest-profile/README.md).
+### Example profile
+
+<p align="center">
+  <a href="https://github.com/ogison"><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=OGISON&amp;title=QUEST" width="400" alt="ogison's profile" /></a>
+</p>
+
+[github.com/ogison](https://github.com/ogison) is a real profile built from these screens. For a finished example to copy, open the [English](examples/quest-profile/README.en.md) or [Japanese](examples/quest-profile/README.md) version.
 
 ### Characters
 

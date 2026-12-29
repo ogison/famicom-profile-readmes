@@ -42,7 +42,13 @@ GitHubのプロフィールを、8ビットRPG風の画面にできます。フ�
   </tr>
 </table>
 
-すべてを1つのプロフィールに組み合わせた完成例は、[日本語版](examples/quest-profile/README.md)と[英語版](examples/quest-profile/README.en.md)で見られます。
+### プロフィールの例
+
+<p align="center">
+  <a href="https://github.com/ogison"><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=OGISON&amp;title=QUEST" width="400" alt="ogisonのプロフィール" /></a>
+</p>
+
+[github.com/ogison](https://github.com/ogison) は、これらの画面を組み合わせた実際のプロフィールです。コピーして使える完成例は、[日本語版](examples/quest-profile/README.md)と[英語版](examples/quest-profile/README.en.md)にあります。
 
 ### キャラクター
 
