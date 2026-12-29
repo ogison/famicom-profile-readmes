@@ -13,17 +13,18 @@ npm ci                # install
 npm run build         # regenerates src/lib/fontData.ts (prebuild), then type-checks
 npm run lint          # type-check only (tsc --noEmit); there is no ESLint
 npm run format:check  # Prettier
-npm run dev           # vercel dev, http://localhost:3000
 ```
 
 There is no test suite. `tsc` never emits; Vercel compiles `api/*.ts` itself.
 
-`npm run dev` needs `vercel login`. In addition, the pinned Vercel CLI (33.x) has a guard that rejects `vercel dev` when the `dev` script in `package.json` is itself `vercel dev`. To check output without Vercel, call a generator directly and open the file in a browser:
+To check output, call a generator directly and open the file in a browser:
 
 ```bash
 npx ts-node -e "import { generateTypingSvg } from './src/lib/generateSvg'; console.log(generateTypingSvg({ text: 'A,B' }))" > /tmp/typing.svg
 npx ts-node -e "import { generateMarioSvg } from './src/lib/generateMarioSvg'; console.log(generateMarioSvg({ skills: 'React,Vue' }))" > /tmp/mario.svg
 ```
+
+The Vercel CLI and `@vercel/node` are left out on purpose: they bring in packages with known vulnerabilities, and Vercel builds with its own tools. The request and response types are in `src/lib/vercel.ts`. To run Vercel's local server, use `npx vercel dev` (needs `vercel login`). Do not make it the `dev` script in `package.json`; the CLI rejects that.
 
 Several committed files do not currently pass `format:check`, so `npm run format` creates unrelated diffs. Format only the files you touch.
 

@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../src/lib/vercel';
 import { createSceneHandler } from '../src/lib/quest/handler';
 import { generateLinkSvg } from '../src/lib/quest/links';
 import {

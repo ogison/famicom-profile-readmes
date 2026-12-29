@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../src/lib/vercel';
 import { generateTypingSvg, defaultOptions } from '../src/lib/generateSvg';
 
 /**

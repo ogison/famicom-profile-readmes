@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../vercel';
 import { getMessages } from './i18n';
 import { generateMessageSvg, type SceneQuery } from './scenes';
 
