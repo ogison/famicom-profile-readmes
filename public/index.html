@@ -329,9 +329,8 @@
               id="skills"
               value="React,Vue,Python,Java,NodeJS"
               placeholder="Enter tech stack separated by commas"
-              readonly
             />
-            <p class="hint" id="skillsHint">Select skill icons to display (select from checkboxes below)</p>
+            <p class="hint" id="skillsHint"></p>
 
             <div id="skillsCheckboxContainer" style="max-height: 300px; overflow-y: auto; margin-top: 10px; border: 1px solid #0f3460; border-radius: 6px; padding: 12px; background: #0f3460;">
               <!-- Frontend -->
@@ -1057,16 +1056,17 @@
       // Japanese is the default of the API
       const langEntry = () => ['lang', fieldValues.lang === 'ja' ? '' : fieldValues.lang];
 
+      // The API starts a new line at each comma, and draws a full-width one as a normal comma
+      const joinLines = (value) =>
+        value.replace(/,/g, '，').split(/\s*\n\s*/).filter(Boolean).join(',');
+
       function buildQuestUrl() {
         const entries = getScene()
           .fields.filter((field) => field.param)
           .map((field) => {
             if (field === LANG) return langEntry();
             const value = fieldValues[fieldKey(field)] ?? '';
-            return [
-              field.param,
-              field.type === 'lines' ? value.split(/\s*\n\s*/).filter(Boolean).join(',') : value,
-            ];
+            return [field.param, field.type === 'lines' ? joinLines(value) : value];
           });
         if (modeSelect.value === 'skills') entries.push(['skills', getSkills().join(',')]);
         return buildSceneUrl(modeSelect.value, entries);
@@ -1142,11 +1142,9 @@ ${content}
         );
         [colorRow, sizeRow].forEach((row) => show(row, mode === 'typing', 'grid'));
 
-        // Icons exist only for the listed skills, but the skill battle takes any name
-        skillsInput.readOnly = mode === 'mario';
         skillsHint.textContent =
           mode === 'mario'
-            ? 'Select skill icons to display (select from checkboxes below)'
+            ? 'Select below or type your own, up to 50. Names without an icon show their first letter.'
             : 'Select below or type your own, up to 24. NAME:GENRE chooses the attack.';
 
         questFields.replaceChildren(...(isQuest ? getFields().map(createField) : []));
@@ -1170,6 +1168,10 @@ ${content}
           .split(',')
           .map((skill) => skill.trim())
           .filter(Boolean);
+
+      // NAME:GENRE is only for the skill battle. The genres are those in src/lib/quest/genres.ts
+      const GENRE_SUFFIX = /\s*:\s*(language|frontend|backend|database|cloud|tool|design|ai|app)$/i;
+      const getSkillNames = () => getSkills().map((skill) => skill.replace(GENRE_SUFFIX, ''));
 
       skillCheckboxes.forEach((checkbox) => {
         checkbox.addEventListener('change', () => {
@@ -1251,7 +1253,7 @@ ${content}
         if (isMarioMode) {
           // In Octocat mode, width/height are always fixed at 400x250 (not configurable)
           // Icon style always uses skillicons.dev
-          params.set('skills', skillsInput.value);
+          params.set('skills', getSkillNames().join(','));
           params.set('useSkillIcons', 'true');
           params.set('skillIconsTheme', iconThemeSelect.value);
           return `${baseUrl}/api/mario?${params.toString()}`;

@@ -125,7 +125,7 @@ The [generator](https://famicom-profile-readmes.vercel.app/) writes the URL and 
 node -p "encodeURIComponent('はなす')"
 ```
 
-A comma starts a new line or a new item, so it cannot be used inside a text. Hangul and most simplified Chinese characters are not supported and appear as `?`.
+A comma starts a new line or a new item. To show a comma inside a text, write the full-width `，`, which is drawn as a normal comma. Hangul and most simplified Chinese characters are not supported and appear as `?`.
 
 ### Clicking an image
 
