@@ -50,7 +50,7 @@ These drive most of the design:
 
 ### Quest scenes
 
-RPG-style screens meant to be stacked in one README; `examples/quest-profile/` shows them together in Japanese and English. Generators are in `src/lib/quest/scenes.ts`, except the skill battle in `skills.ts`, the contact scene in `talk.ts` and the contact buttons in `links.ts`, and each `api/*.ts` file only passes one to `createSceneHandler`.
+RPG-style screens meant to be stacked in one README; `examples/quest-profile/` shows them together in Japanese and English. Generators are in `src/lib/quest/scenes.ts`, except the skill battle in `skills.ts`, the contact scene in `talk.ts` and the contact buttons in `links.ts`, and `api/[scene].ts` serves them all.
 
 - A scene is 256 dots wide and drawn at 3 CSS px per dot. Coordinates are in dots.
 - Text is drawn as 8x8 bitmap paths from `glyphData.ts` (generated once, no build step), not `<text>`. This keeps user input out of the markup, supports Japanese, and avoids embedding a font. Keep it that way in new scenes.
@@ -76,7 +76,7 @@ RPG-style screens meant to be stacked in one README; `examples/quest-profile/` s
 
 - **Adding a query param**: options interface and defaults in `src/lib/`, parsing in `api/`, `buildUrl()` and the form in `public/index.html`, and the README parameter table.
 - **Adding a skill**: a checkbox in `public/index.html`; an entry in `getSkillIconName` if the skillicons.dev ID is not just the name lowercased with symbols removed; optionally a badge color in `getTechColor` (default is gray).
-- **Adding an endpoint**: `vercel.json` applies the `image/svg+xml` content type and a 1-hour cache to everything under `/api/`.
+- **Adding an endpoint**: a quest scene is one entry in the table in `api/[scene].ts`, not a new file. Each file in `api/` is a Vercel function and the Hobby plan allows 12 per deployment; going over fails the deployment. `vercel.json` applies the `image/svg+xml` content type and a 1-hour cache to everything under `/api/`.
 
 ### Parameter handling
 

@@ -275,13 +275,13 @@ npm run build   # 型チェック
 npx ts-node -e "import { generateChestSvg } from './src/lib/quest/scenes'; console.log(generateChestSvg({ char: 'mage' }))" > chest.svg
 ```
 
-| 場所                                                    | 内容                                         |
-| ------------------------------------------------------- | -------------------------------------------- |
-| `api/`                                                  | エンドポイントごとに1ファイル                |
-| `src/lib/quest/`                                        | クエスト画面、キャラクター、文言、ドット文字 |
-| `src/lib/generateSvg.ts`、`src/lib/generateMarioSvg.ts` | タイピングとスキルアイコンのアニメーション   |
-| `public/index.html`                                     | 生成ページ                                   |
-| `examples/quest-profile/`                               | 日本語版と英語版の完成例                     |
+| 場所                                                    | 内容                                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------- |
+| `api/`                                                  | エンドポイント。クエスト画面は `[scene].ts` にまとめている |
+| `src/lib/quest/`                                        | クエスト画面、キャラクター、文言、ドット文字               |
+| `src/lib/generateSvg.ts`、`src/lib/generateMarioSvg.ts` | タイピングとスキルアイコンのアニメーション                 |
+| `public/index.html`                                     | 生成ページ                                                 |
+| `examples/quest-profile/`                               | 日本語版と英語版の完成例                                   |
 
 ## ライセンス
 

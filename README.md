@@ -277,7 +277,7 @@ npx ts-node -e "import { generateChestSvg } from './src/lib/quest/scenes'; conso
 
 | Path                                                    | Contents                                          |
 | ------------------------------------------------------- | ------------------------------------------------- |
-| `api/`                                                  | One file per endpoint                             |
+| `api/`                                                  | Endpoints. `[scene].ts` serves all quest screens  |
 | `src/lib/quest/`                                        | Quest screens, characters, wording and pixel font |
 | `src/lib/generateSvg.ts`, `src/lib/generateMarioSvg.ts` | Typing and skill icon animations                  |
 | `public/index.html`                                     | Generator page                                    |
