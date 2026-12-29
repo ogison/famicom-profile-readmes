@@ -5,7 +5,7 @@ English | [日本語](README.ja.md)
 Turn your GitHub profile into an 8-bit RPG. This API returns Famicom-style animated SVGs that you place in a README as ordinary images, with no JavaScript.
 
 <p align="center">
-  <img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=YOUR+NAME&amp;title=QUEST" width="768" alt="YOUR NAME QUEST" />
+  <picture><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=YOUR+NAME&amp;title=QUEST" width="768" alt="YOUR NAME QUEST" /></picture>
 </p>
 
 - [Design gallery](#design-gallery)
@@ -21,28 +21,34 @@ Turn your GitHub profile into an 8-bit RPG. This API returns Famicom-style anima
 
 <table>
   <tr>
-    <td align="center" valign="top"><b>Title screen</b><br /><code>/api/title</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=YOUR+NAME&amp;title=QUEST" width="400" alt="Title screen" /><br />The opening. Put it at the top</td>
-    <td align="center" valign="top"><b>Ending</b><br /><code>/api/ending</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/ending?char=hero" width="400" alt="Ending" /><br />Staff roll, then CONTINUE?</td>
+    <td align="center" valign="top"><b>Title screen</b><br /><code>/api/title</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=YOUR+NAME&amp;title=QUEST" width="400" alt="Title screen" /></picture><br />The opening. Put it at the top</td>
+    <td align="center" valign="top"><b>Ending</b><br /><code>/api/ending</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/ending?char=hero" width="400" alt="Ending" /></picture><br />Staff roll, then CONTINUE?</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Status</b><br /><code>/api/status</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=hero&amp;name=YOUR+NAME" width="400" alt="Status" /><br />Level, HP and equipped tech</td>
-    <td align="center" valign="top"><b>Skill battle</b><br /><code>/api/skills</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/skills?lang=en&amp;char=hero&amp;skills=TypeScript,React,Node,PostgreSQL,Docker,Git,Figma,TensorFlow,Swift" width="400" alt="Skill battle" /><br />Each skill attacks in the style of its genre</td>
+    <td align="center" valign="top"><b>Status</b><br /><code>/api/status</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=hero&amp;name=YOUR+NAME" width="400" alt="Status" /></picture><br />Level, HP and equipped tech</td>
+    <td align="center" valign="top"><b>Skill battle</b><br /><code>/api/skills</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/skills?lang=en&amp;char=hero&amp;skills=TypeScript,React,Node,PostgreSQL,Docker,Git,Figma,TensorFlow,Swift" width="400" alt="Skill battle" /></picture><br />Each skill attacks in the style of its genre</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Contact</b><br /><code>/api/talk</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/talk?lang=en&amp;char=hero" width="400" alt="Contact" /><br />A bird delivers a letter</td>
-    <td align="center" valign="top"><b>Treasure chest</b><br /><code>/api/chest</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/chest?lang=en&amp;char=hero" width="400" alt="Treasure chest" /><br />Reward for the hidden command. Empty!</td>
+    <td align="center" valign="top"><b>Contact</b><br /><code>/api/talk</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/talk?lang=en&amp;char=hero" width="400" alt="Contact" /></picture><br />A bird delivers a letter</td>
+    <td align="center" valign="top"><b>Treasure chest</b><br /><code>/api/chest</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/chest?lang=en&amp;char=hero" width="400" alt="Treasure chest" /></picture><br />Reward for the hidden command. Empty!</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Boss battle</b><br /><code>/api/boss</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/boss?lang=en&amp;char=hero&amp;hp=412&amp;maxHp=999&amp;damage=128" width="400" alt="Boss battle" /><br />Show a goal as the boss HP</td>
-    <td align="center" valign="top"><b>Message</b><br /><code>/api/message</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/message?text=Welcome+traveler!,This+is+a+village+of+devs." width="400" alt="Message" /><br />Typed text, up to 4 lines</td>
+    <td align="center" valign="top"><b>Boss battle</b><br /><code>/api/boss</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/boss?lang=en&amp;char=hero&amp;hp=412&amp;maxHp=999&amp;damage=128" width="400" alt="Boss battle" /></picture><br />Show a goal as the boss HP</td>
+    <td align="center" valign="top"><b>Message</b><br /><code>/api/message</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/message?text=Welcome+traveler!,This+is+a+village+of+devs." width="400" alt="Message" /></picture><br />Typed text, up to 4 lines</td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Command</b><br /><code>/api/command</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/command?text=SEARCH&amp;hint=%3F%3F%3F" width="400" alt="Command" /><br />Menu row to click open</td>
-    <td align="center" valign="top"><b>Save slot</b><br /><code>/api/save</code><br /><img src="https://famicom-profile-readmes.vercel.app/api/save?no=1&amp;name=project-a&amp;lv=30&amp;text=Defend+the+API&amp;clear=true" width="400" alt="Save slot" /><br />One per repository, with a link</td>
+    <td align="center" valign="top"><b>Command</b><br /><code>/api/command</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/command?text=SEARCH&amp;hint=%3F%3F%3F" width="400" alt="Command" /></picture><br />Menu row to click open</td>
+    <td align="center" valign="top"><b>Save slot</b><br /><code>/api/save</code><br /><picture><img src="https://famicom-profile-readmes.vercel.app/api/save?no=1&amp;name=project-a&amp;lv=30&amp;text=Defend+the+API&amp;clear=true" width="400" alt="Save slot" /></picture><br />One per repository, with a link</td>
   </tr>
 </table>
 
-To see them combined into one profile, open the finished example in [English](examples/quest-profile/README.en.md) or [Japanese](examples/quest-profile/README.md).
+### Example profile
+
+<p align="center">
+  <a href="https://github.com/ogison"><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=OGISON&amp;title=QUEST" width="400" alt="ogison's profile" /></a>
+</p>
+
+[github.com/ogison](https://github.com/ogison) is a real profile built from these screens. For a finished example to copy, open the [English](examples/quest-profile/README.en.md) or [Japanese](examples/quest-profile/README.md) version.
 
 ### Characters
 
@@ -50,13 +56,13 @@ Add `char` to any screen that shows a character.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=hero&amp;name=HERO" width="260" alt="HERO" /><br /><code>char=hero</code></td>
-    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=mage&amp;name=MAGE" width="260" alt="MAGE" /><br /><code>char=mage</code></td>
-    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=warrior&amp;name=WARRIOR" width="260" alt="WARRIOR" /><br /><code>char=warrior</code></td>
+    <td align="center" valign="top" width="33%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=hero&amp;name=HERO" width="260" alt="HERO" /></picture><br /><code>char=hero</code></td>
+    <td align="center" valign="top" width="33%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=mage&amp;name=MAGE" width="260" alt="MAGE" /></picture><br /><code>char=mage</code></td>
+    <td align="center" valign="top" width="33%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=warrior&amp;name=WARRIOR" width="260" alt="WARRIOR" /></picture><br /><code>char=warrior</code></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=ninja&amp;name=NINJA" width="260" alt="NINJA" /><br /><code>char=ninja</code></td>
-    <td align="center" valign="top" width="33%"><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=fighter&amp;name=FIGHTER" width="260" alt="FIGHTER" /><br /><code>char=fighter</code></td>
+    <td align="center" valign="top" width="33%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=ninja&amp;name=NINJA" width="260" alt="NINJA" /></picture><br /><code>char=ninja</code></td>
+    <td align="center" valign="top" width="33%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/status?lang=en&amp;char=fighter&amp;name=FIGHTER" width="260" alt="FIGHTER" /></picture><br /><code>char=fighter</code></td>
   </tr>
 </table>
 
@@ -66,22 +72,22 @@ GitHub allows one link per image, so each contact is its own `/api/link` button.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=x" width="120" alt="x" /><br /><code>icon=x</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=mail" width="120" alt="mail" /><br /><code>icon=mail</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=github" width="120" alt="github" /><br /><code>icon=github</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=web" width="120" alt="web" /><br /><code>icon=web</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=x" width="120" alt="x" /></picture><br /><code>icon=x</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=mail" width="120" alt="mail" /></picture><br /><code>icon=mail</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=github" width="120" alt="github" /></picture><br /><code>icon=github</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=web" width="120" alt="web" /></picture><br /><code>icon=web</code></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=linkedin" width="120" alt="linkedin" /><br /><code>icon=linkedin</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=discord" width="120" alt="discord" /><br /><code>icon=discord</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=youtube" width="120" alt="youtube" /><br /><code>icon=youtube</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=instagram" width="120" alt="instagram" /><br /><code>icon=instagram</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=linkedin" width="120" alt="linkedin" /></picture><br /><code>icon=linkedin</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=discord" width="120" alt="discord" /></picture><br /><code>icon=discord</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=youtube" width="120" alt="youtube" /></picture><br /><code>icon=youtube</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=instagram" width="120" alt="instagram" /></picture><br /><code>icon=instagram</code></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=bluesky" width="120" alt="bluesky" /><br /><code>icon=bluesky</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=zenn" width="120" alt="zenn" /><br /><code>icon=zenn</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=qiita" width="120" alt="qiita" /><br /><code>icon=qiita</code></td>
-    <td align="center" valign="top" width="25%"><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=note" width="120" alt="note" /><br /><code>icon=note</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=bluesky" width="120" alt="bluesky" /></picture><br /><code>icon=bluesky</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=zenn" width="120" alt="zenn" /></picture><br /><code>icon=zenn</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=qiita" width="120" alt="qiita" /></picture><br /><code>icon=qiita</code></td>
+    <td align="center" valign="top" width="25%"><picture><img src="https://famicom-profile-readmes.vercel.app/api/link?lang=en&amp;icon=note" width="120" alt="note" /></picture><br /><code>icon=note</code></td>
   </tr>
 </table>
 
@@ -119,6 +125,21 @@ node -p "encodeURIComponent('はなす')"
 
 A comma starts a new line or a new item, so it cannot be used inside a text. Hangul and most simplified Chinese characters are not supported and appear as `?`.
 
+### Clicking an image
+
+GitHub links every image to its own file, so a click opens a new tab. Put the image inside `<picture>` to prevent this. An image that already has a link of its own, such as a contact button, does not need it.
+
+To make a menu that opens on click, put a `command` image in `<summary>`:
+
+```markdown
+<details>
+<summary><picture><img src="https://famicom-profile-readmes.vercel.app/api/command?lang=en&amp;text=TALK" width="90%" alt="TALK" /></picture></summary>
+
+<picture><img src="https://famicom-profile-readmes.vercel.app/api/talk?lang=en&amp;char=hero" width="768" alt="Contact" /></picture>
+
+</details>
+```
+
 ## Keep it up to date
 
 Everything on the screens is in the image URLs. To update your profile, edit the URL in your README and commit.
@@ -142,6 +163,7 @@ For example, if the goal is 100 commits and 30 are done, use `maxHp=100&hp=70&da
 | The image is broken                         | Open its URL in a browser. A 404 means the endpoint name is wrong or not deployed yet                                                 |
 | A value is ignored                          | Check the spelling, including capitals as in `maxHp`, and that `&amp;` separates the parameters                                       |
 | Text is cut off                             | It is over the length in [Parameters](#parameters)                                                                                    |
+| Clicking an image opens a new tab           | Put the image inside `<picture>`, as in [Clicking an image](#clicking-an-image)                                                       |
 | A design change on the server does not show | Images are cached for an hour. If it is still old after that, run `curl -X PURGE` on the image's `camo.githubusercontent.com` address |
 
 ## Parameters

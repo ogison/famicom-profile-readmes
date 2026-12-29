@@ -47,6 +47,7 @@ These drive most of the design:
 - Animation must be SMIL/CSS. No JavaScript in the SVG.
 - The SVG must be self-contained. Press Start 2P is embedded as Base64 (only when `font` is exactly `Press Start 2P`), and `/api/mario` fetches skillicons.dev icons server-side and inlines them.
 - Inlined icons have their outer `<svg>` stripped and go in a scaled `<g>`, because nested `<svg>` elements did not display on GitHub.
+- GitHub links every unlinked `<img>` to its own file, even inside `<summary>`, so a click opens a new tab instead of the menu. In READMEs, put images without a link inside `<picture>`.
 
 ### Quest scenes
 
