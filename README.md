@@ -301,13 +301,12 @@ To look at a screen without a server, write it to a file and open it in a browse
 npx ts-node -e "import { generateChestSvg } from './src/lib/quest/scenes'; console.log(generateChestSvg({ char: 'mage', lang: 'en' }))" > chest.svg
 ```
 
-| Path                                                    | Contents                                          |
-| ------------------------------------------------------- | ------------------------------------------------- |
-| `api/`                                                  | Endpoints. `[scene].ts` serves all quest screens  |
-| `src/lib/quest/`                                        | Quest screens, characters, wording and pixel font |
-| `src/lib/generateSvg.ts`, `src/lib/generateMarioSvg.ts` | Typing and skill icon animations                  |
-| `public/index.html`                                     | Generator page                                    |
-| `examples/quest-profile/`                               | Finished profiles in Japanese and English         |
+| Path                      | Contents                                          |
+| ------------------------- | ------------------------------------------------- |
+| `api/`                    | Endpoints. `[scene].ts` serves all quest screens  |
+| `src/lib/quest/`          | Quest screens, characters, wording and pixel font |
+| `public/index.html`       | Generator page                                    |
+| `examples/quest-profile/` | Finished profiles in Japanese and English         |
 
 ## License
 

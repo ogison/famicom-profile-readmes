@@ -3,7 +3,7 @@
  * Skills are listed in pages, and each genre has its own attack (see spells.ts).
  */
 
-import { getTechColor } from '../generateMarioSvg';
+import { BRAND_COLORS } from './brandColors';
 import { GENRE_COLORS, parseSkill, type Skill } from './genres';
 import { getMessages } from './i18n';
 import { dungeon, DUNGEON_FLOOR, DUNGEON_HEIGHT } from './landscape';
@@ -41,10 +41,10 @@ type Step = [number, number, number];
 
 /** Brand color of a skill, or its genre's color when that is unknown or too dark for the dungeon */
 function spellColor({ name, genre }: Skill): string {
-  const color = getTechColor(name).bg;
+  const color = BRAND_COLORS.get(name);
+  if (!color) return GENRE_COLORS[genre];
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-  const isUnknown = color === getTechColor('').bg;
-  return isUnknown || r * 0.3 + g * 0.6 + b * 0.1 < 60 ? GENRE_COLORS[genre] : color;
+  return r * 0.3 + g * 0.6 + b * 0.1 < 60 ? GENRE_COLORS[genre] : color;
 }
 
 /** skills (comma-separated; NAME or NAME:GENRE), name, char */
@@ -73,10 +73,9 @@ export function generateSkillsSvg({
   // Character: walks on the spot, attacks on each cast, hops during the fanfare
   const heroY = DUNGEON_FLOOR - 32 + 2;
   const attacks = turns.map((i): Interval => [at(i, CAST - 0.1), at(i, HIT + 0.2)]);
-  const idles = [...attacks, [cycle, cycle]].map(([to], i): Interval => [
-    i ? attacks[i - 1][1] : 0,
-    to,
-  ]);
+  const idles = [...attacks, [cycle, cycle]].map(
+    ([to], i): Interval => [i ? attacks[i - 1][1] : 0, to]
+  );
   const walking = character.walk
     .map((frame, i) =>
       during(sprite(frame, character.palette, 36, heroY, 2), i * 0.25, (i + 1) * 0.25, 0.5)

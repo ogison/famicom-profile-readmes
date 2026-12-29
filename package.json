@@ -1,10 +1,8 @@
 {
-  "name": "typing-svg-api",
+  "name": "famicom-profile-readmes",
   "version": "1.0.0",
-  "description": "Typing-style SVG generation API for GitHub README",
-  "main": "api/typing.ts",
+  "description": "Famicom-style animated SVGs for GitHub READMEs",
   "scripts": {
-    "prebuild": "npx ts-node scripts/generateFontData.ts",
     "build": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "format": "prettier --write .",
@@ -14,7 +12,7 @@
     "github",
     "readme",
     "svg",
-    "typing",
+    "famicom",
     "animation",
     "vercel"
   ],
@@ -25,8 +23,5 @@
     "prettier": "^3.7.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.0"
-  },
-  "dependencies": {
-    "@fontsource/press-start-2p": "^5.2.7"
   }
 }
