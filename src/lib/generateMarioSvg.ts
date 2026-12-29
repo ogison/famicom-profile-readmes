@@ -62,10 +62,11 @@ function normalizeColor(color: string): string {
 }
 
 /**
- * Escape XML special characters
+ * Escape XML special characters, and remove the control characters XML does not allow
  */
 function escapeXml(str: string): string {
   return str
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
