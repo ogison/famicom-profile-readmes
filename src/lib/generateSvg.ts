@@ -4,6 +4,7 @@
  */
 
 import { PRESS_START_2P_FONT_BASE64 } from './fontData';
+import { glyphPath, hasGlyph } from './quest/pixel';
 
 export interface SvgOptions {
   /** Display text (comma-separated for multi-line support) */
@@ -70,6 +71,14 @@ function getCharDuration(speed: number): number {
 }
 
 /**
+ * Advance width of a character in em
+ */
+function getCharWidth(char: string, font: string): number {
+  // Press Start 2P and CJK characters are square; other fonts are assumed monospace
+  return font === 'Press Start 2P' || char.charCodeAt(0) >= 0x2e80 ? 1 : 0.6;
+}
+
+/**
  * Generate typing-style SVG
  */
 export function generateTypingSvg(options: Partial<SvgOptions>): string {
@@ -79,6 +88,16 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
   const color = normalizeColor(opts.color);
   const bg = normalizeColor(opts.bg);
   const charDuration = getCharDuration(opts.speed);
+  const font = escapeXml(opts.font);
+
+  // Shrink the text if the longest line would not fit the requested width
+  const widestLine = Math.max(
+    0,
+    ...lines.map((line) => line.split('').reduce((sum, c) => sum + getCharWidth(c, opts.font), 0))
+  );
+  if (widestLine * opts.fontSize > opts.width) {
+    opts.fontSize = Math.max(1, Math.floor((opts.width * 0.96) / widestLine));
+  }
 
   // Calculate height per line
   const lineHeight = opts.fontSize * 1.5;
@@ -94,10 +113,11 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
     const y = startY + lineIndex * lineHeight;
     const chars = line.split('');
 
-    // Calculate X position for each character (assumes monospace font)
-    const charWidth = opts.fontSize * 0.6;
-    const lineWidth = chars.length * charWidth;
+    // Calculate X position for each character
+    const charWidths = chars.map((char) => getCharWidth(char, opts.font) * opts.fontSize);
+    const lineWidth = charWidths.reduce((sum, width) => sum + width, 0);
     const startX = (opts.width - lineWidth) / 2;
+    let x = startX;
 
     // Add cursor position at the beginning of the line
     if (cursorPositions.length === 0 || lineIndex > 0) {
@@ -111,27 +131,38 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
     chars.forEach((char, charIndex) => {
       const delay = totalDelay + charIndex * charDuration;
       const displayChar = char === ' ' ? '&#160;' : escapeXml(char);
-      const x = startX + charIndex * charWidth;
-
-      textElements.push(`
-    <text
-      x="${x}"
-      y="${y}"
-      fill="#${color}"
-      font-family="'${opts.font}', monospace"
-      font-size="${opts.fontSize}"
-      opacity="0"
-    >
-      ${displayChar}
-      <animate
+      const charWidth = charWidths[charIndex];
+      const animation = `<animate
         attributeName="opacity"
         from="0"
         to="1"
         dur="0.1s"
         begin="${delay.toFixed(2)}s"
         fill="freeze"
-      />
-    </text>`);
+      />`;
+
+      // Press Start 2P has no Japanese glyphs, so draw those as 8x8 bitmaps
+      const isBitmap = opts.font === 'Press Start 2P' && char.charCodeAt(0) > 0xff && hasGlyph(char);
+
+      textElements.push(
+        isBitmap
+          ? `
+    <path fill="#${color}" opacity="0" d="${glyphPath(char, x, y - opts.fontSize, opts.fontSize / 8)}">
+      ${animation}
+    </path>`
+          : `
+    <text
+      x="${x}"
+      y="${y}"
+      fill="#${color}"
+      font-family="'${font}', monospace"
+      font-size="${opts.fontSize}"
+      opacity="0"
+    >
+      ${displayChar}
+      ${animation}
+    </text>`
+      );
 
       // Add cursor position after character is displayed (after the 0.1s animation)
       cursorPositions.push({
@@ -139,6 +170,7 @@ export function generateTypingSvg(options: Partial<SvgOptions>): string {
         y: y,
         time: delay + 0.1,
       });
+      x += charWidth;
     });
 
     // Calculate start delay for next line
