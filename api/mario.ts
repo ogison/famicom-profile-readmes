@@ -1,27 +1,60 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { generateMarioSvg, defaultMarioOptions, getSkillIconName } from '../src/lib/generateMarioSvg';
+import {
+  generateMarioSvg,
+  defaultMarioOptions,
+  getSkillIconName,
+  parseSkills,
+  type MarioSvgOptions,
+} from '../src/lib/generateMarioSvg';
+
+type Theme = MarioSvgOptions['skillIconsTheme'];
+
+/** A slow icon should not hold up the whole image */
+const FETCH_TIMEOUT_MS = 5000;
 
 /**
- * Fetch skillicons.dev SVG content directly
+ * Fetch an icon from skillicons.dev. Returns null if it has no such icon, throws if the request fails
  */
-async function fetchSkillIconAsSvg(skillName: string, theme: 'light' | 'dark'): Promise<string> {
-  try {
-    const iconName = getSkillIconName(skillName);
-    const url = `https://skillicons.dev/icons?i=${iconName}&theme=${theme}`;
-
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch icon: ${response.status}`);
-    }
-
-    // Get SVG content as text
-    const svgContent = await response.text();
-    return svgContent;
-  } catch (error) {
-    console.error(`Failed to fetch skill icon for ${skillName}:`, error);
-    // Return empty string on error
-    return '';
+async function fetchSkillIcon(iconName: string, theme: Theme): Promise<string | null> {
+  // An empty name is an error there, and "all" is every icon in one image
+  if (iconName === '' || iconName === 'all') {
+    return null;
   }
+
+  const response = await fetch(`https://skillicons.dev/icons?i=${iconName}&theme=${theme}`, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch icon: ${response.status}`);
+  }
+
+  // Unknown names also return 200, with the word "undefined" where the icon's own <svg> would be
+  const svg = await response.text();
+  return (svg.match(/<svg/g) ?? []).length > 1 ? svg : null;
+}
+
+/**
+ * Fetch the icons of all skills in parallel, each distinct icon once
+ */
+async function fetchSkillIcons(skills: string[], theme: Theme) {
+  const icons = new Map<string, string>();
+  let hasFailure = false;
+
+  await Promise.all(
+    Array.from(new Set(skills.map(getSkillIconName)), async (iconName) => {
+      try {
+        const svg = await fetchSkillIcon(iconName, theme);
+        if (svg) {
+          icons.set(iconName, svg);
+        }
+      } catch (error) {
+        console.error(`Failed to fetch skill icon ${iconName}:`, error);
+        hasFailure = true;
+      }
+    })
+  );
+
+  return { icons, hasFailure };
 }
 
 /**
@@ -36,7 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Parse parameters
     // Note: width/height are fixed at 400x250 (user cannot customize)
-    const options = {
+    const options: MarioSvgOptions = {
       text: parseString(text) || defaultMarioOptions.text,
       fontSize: parseNumber(fontSize) || defaultMarioOptions.fontSize,
       width: 400,
@@ -46,26 +79,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       skills: parseString(skills) || defaultMarioOptions.skills,
       font: parseString(font) || defaultMarioOptions.font,
       useSkillIcons: parseBoolean(useSkillIcons) ?? defaultMarioOptions.useSkillIcons,
-      skillIconsTheme: (parseString(skillIconsTheme) as 'light' | 'dark') || defaultMarioOptions.skillIconsTheme,
-      skillIconSvgs: {} as Record<string, string>,
+      skillIconsTheme: parseString(skillIconsTheme) === 'light' ? 'light' : 'dark',
     };
 
     // When using skillicons.dev, fetch each icon as SVG content
+    let maxAge = 3600;
     if (options.useSkillIcons) {
-      const skillsList = options.skills
-        .split(',')
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0);
-
-      // Fetch all icons in parallel
-      const svgContents = await Promise.all(
-        skillsList.map((skill) => fetchSkillIconAsSvg(skill, options.skillIconsTheme))
+      const { icons, hasFailure } = await fetchSkillIcons(
+        parseSkills(options.skills),
+        options.skillIconsTheme
       );
-
-      // Map skill names to SVG content
-      skillsList.forEach((skill, index) => {
-        options.skillIconSvgs[skill] = svgContents[index];
-      });
+      options.skillIconSvgs = icons;
+      // Try again soon instead of serving an image with missing icons for an hour
+      if (hasFailure) {
+        maxAge = 60;
+      }
     }
 
     // Generate SVG
@@ -73,7 +101,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Set response headers
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+    res.setHeader('Cache-Control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
 
     // Return SVG
     res.status(200).send(svg);
