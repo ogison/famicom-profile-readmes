@@ -6,10 +6,6 @@
     <title>Famicom Profile</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
-      rel="stylesheet"
-    />
     <style>
       * {
         box-sizing: border-box;
@@ -87,54 +83,6 @@
       select:focus {
         outline: none;
         border-color: #e94560;
-      }
-      .color-input-wrapper {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
-      input[type='color'] {
-        width: 50px;
-        height: 38px;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        background: transparent;
-      }
-      .color-hex {
-        flex: 1;
-      }
-      .row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-      }
-      .range-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-      }
-      input[type='range'] {
-        flex: 1;
-        height: 6px;
-        border-radius: 3px;
-        background: #0f3460;
-        appearance: none;
-        cursor: pointer;
-      }
-      input[type='range']::-webkit-slider-thumb {
-        appearance: none;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: #e94560;
-        cursor: pointer;
-      }
-      .range-value {
-        min-width: 40px;
-        text-align: center;
-        color: #e94560;
-        font-weight: bold;
       }
       .preview-container {
         background: #000;
@@ -257,12 +205,6 @@
         color: #666;
         margin-top: 4px;
       }
-      .font-preview {
-        font-family: 'Press Start 2P', cursive;
-        font-size: 10px;
-        color: #e94560;
-        margin-top: 4px;
-      }
       .skill-category {
         margin-bottom: 16px;
       }
@@ -306,20 +248,8 @@
           <h2 class="panel-title">Settings</h2>
 
           <div class="form-group">
-            <label for="mode">Animation Mode</label>
-            <select id="mode">
-              <optgroup label="Quest Screens" id="questModes"></optgroup>
-              <optgroup label="Other Animations">
-                <option value="typing">Typing Style</option>
-                <option value="mario">Skill Icon Animation</option>
-              </optgroup>
-            </select>
-          </div>
-
-          <div class="form-group" id="textGroup">
-            <label for="text">Text</label>
-            <input type="text" id="text" value="HELLO WORLD" placeholder="Enter text to display" />
-            <p class="hint" id="textHint">Use commas to separate lines (e.g., Hello,World)</p>
+            <label for="mode">Screen</label>
+            <select id="mode"></select>
           </div>
 
           <div class="form-group" id="skillsGroup" style="display: none">
@@ -330,7 +260,7 @@
               value="React,Vue,Python,Java,NodeJS"
               placeholder="Enter tech stack separated by commas"
             />
-            <p class="hint" id="skillsHint"></p>
+            <p class="hint">Select below or type your own, up to 24. NAME:GENRE chooses the attack.</p>
 
             <div id="skillsCheckboxContainer" style="max-height: 300px; overflow-y: auto; margin-top: 10px; border: 1px solid #0f3460; border-radius: 6px; padding: 12px; background: #0f3460;">
               <!-- Frontend -->
@@ -589,71 +519,7 @@
           </div>
 
           <div class="quest-fields" id="questFields"></div>
-          <p class="hint" id="questHint">Empty fields use the values shown in gray.</p>
-
-          <div class="form-group" id="iconThemeGroup" style="display: none">
-            <label for="iconTheme">Icon Theme (skillicons.dev)</label>
-            <select id="iconTheme">
-              <option value="dark">Dark</option>
-              <option value="light">Light</option>
-            </select>
-          </div>
-
-          <div class="row" id="sizeRow">
-            <div class="form-group">
-              <label for="width">Width (px)</label>
-              <input type="number" id="width" value="600" min="100" max="1200" />
-            </div>
-            <div class="form-group">
-              <label for="height">Height (px)</label>
-              <input type="number" id="height" value="80" min="30" max="500" />
-            </div>
-          </div>
-
-          <div class="form-group" id="fontSizeGroup">
-            <label for="fontSize">Font Size</label>
-            <div class="range-wrapper">
-              <input type="range" id="fontSize" value="32" min="8" max="72" />
-              <span class="range-value" id="fontSizeValue">32</span>
-            </div>
-          </div>
-
-          <div class="form-group" id="speedGroup">
-            <label for="speed">Typing Speed</label>
-            <div class="range-wrapper">
-              <input type="range" id="speed" value="3" min="1" max="5" />
-              <span class="range-value" id="speedValue">3</span>
-            </div>
-          </div>
-
-          <div class="row" id="colorRow">
-            <div class="form-group">
-              <label for="color">Text Color</label>
-              <div class="color-input-wrapper">
-                <input type="color" id="colorPicker" value="#e80000" />
-                <input type="text" id="color" value="E80000" class="color-hex" maxlength="6" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="bg">Background Color</label>
-              <div class="color-input-wrapper">
-                <input type="color" id="bgPicker" value="#000000" />
-                <input type="text" id="bg" value="000000" class="color-hex" maxlength="6" />
-              </div>
-            </div>
-          </div>
-
-          <div class="form-group" id="fontGroup">
-            <label for="font">Font</label>
-            <select id="font">
-              <option value="Press Start 2P" selected>Press Start 2P (Pixel Style)</option>
-              <option value="Courier New">Courier New (Monospaced)</option>
-              <option value="Arial">Arial</option>
-              <option value="Georgia">Georgia</option>
-              <option value="Impact">Impact</option>
-            </select>
-            <p class="font-preview" id="fontPreview">Sample Text</p>
-          </div>
+          <p class="hint">Empty fields use the values shown in gray.</p>
 
           <button class="refresh-btn" onclick="updatePreview()">Update Preview</button>
         </div>
@@ -691,30 +557,12 @@
 
       // Elements
       const modeSelect = document.getElementById('mode');
-      const textInput = document.getElementById('text');
-      const textGroup = document.getElementById('textGroup');
       const skillsInput = document.getElementById('skills');
       const skillsGroup = document.getElementById('skillsGroup');
-      const iconThemeSelect = document.getElementById('iconTheme');
-      const iconThemeGroup = document.getElementById('iconThemeGroup');
-      const textHint = document.getElementById('textHint');
-      const widthInput = document.getElementById('width');
-      const heightInput = document.getElementById('height');
-      const fontSizeInput = document.getElementById('fontSize');
-      const fontSizeValue = document.getElementById('fontSizeValue');
-      const speedInput = document.getElementById('speed');
-      const speedValue = document.getElementById('speedValue');
-      const colorInput = document.getElementById('color');
-      const colorPicker = document.getElementById('colorPicker');
-      const bgInput = document.getElementById('bg');
-      const bgPicker = document.getElementById('bgPicker');
-      const fontSelect = document.getElementById('font');
-      const fontPreview = document.getElementById('fontPreview');
       const previewContainer = document.getElementById('previewContainer');
       const apiUrlInput = document.getElementById('apiUrl');
       const readmeCode = document.getElementById('readmeCode');
       const questFields = document.getElementById('questFields');
-      const skillsHint = document.getElementById('skillsHint');
 
       // Quest screens. Limits and defaults (shown as placeholders) follow src/lib/quest/.
       // A placeholder is a string, one string per language, or a function returning either
@@ -1115,49 +963,21 @@ ${content}
       }
 
       // Mode change handler
-      const speedGroup = document.getElementById('speedGroup');
-      const colorRow = document.getElementById('colorRow');
-      const fontGroup = document.getElementById('fontGroup');
-      const fontSizeGroup = document.getElementById('fontSizeGroup');
-      const sizeRow = document.getElementById('sizeRow');
-
-      document
-        .getElementById('questModes')
-        .append(...Object.entries(SCENES).map(([id, scene]) => new Option(scene.label, id)));
+      modeSelect.append(
+        ...Object.entries(SCENES).map(([id, scene]) => new Option(scene.label, id))
+      );
       modeSelect.value = 'title';
 
       function showMode() {
-        const mode = modeSelect.value;
-        const isQuest = Boolean(getScene());
-        const show = (element, visible, display = 'block') => {
-          element.style.display = visible ? display : 'none';
-        };
-
-        show(questFields, isQuest, 'grid');
-        show(document.getElementById('questHint'), isQuest);
-        show(skillsGroup, mode === 'mario' || mode === 'skills');
-        show(iconThemeGroup, mode === 'mario');
-        [textGroup, speedGroup, fontGroup, fontSizeGroup].forEach((group) =>
-          show(group, mode === 'typing')
-        );
-        [colorRow, sizeRow].forEach((row) => show(row, mode === 'typing', 'grid'));
-
-        skillsHint.textContent =
-          mode === 'mario'
-            ? 'Select below or type your own, up to 50. Names without an icon show their first letter.'
-            : 'Select below or type your own, up to 24. NAME:GENRE chooses the attack.';
-
-        questFields.replaceChildren(...(isQuest ? getFields().map(createField) : []));
-        if (isQuest) refreshFields();
+        skillsGroup.style.display = modeSelect.value === 'skills' ? 'block' : 'none';
+        questFields.replaceChildren(...getFields().map(createField));
+        refreshFields();
       }
 
       modeSelect.addEventListener('change', () => {
         showMode();
         updatePreview();
       });
-
-      // Icon theme change handler
-      iconThemeSelect.addEventListener('change', updatePreview);
 
       // Skills: the checkboxes add to and remove from the comma-separated list
       const skillCheckboxes = document.querySelectorAll(
@@ -1168,10 +988,6 @@ ${content}
           .split(',')
           .map((skill) => skill.trim())
           .filter(Boolean);
-
-      // NAME:GENRE is only for the skill battle. The genres are those in src/lib/quest/genres.ts
-      const GENRE_SUFFIX = /\s*:\s*(language|frontend|backend|database|cloud|tool|design|ai|app)$/i;
-      const getSkillNames = () => getSkills().map((skill) => skill.replace(GENRE_SUFFIX, ''));
 
       skillCheckboxes.forEach((checkbox) => {
         checkbox.addEventListener('change', () => {
@@ -1185,98 +1001,8 @@ ${content}
         skillCheckboxes.forEach((checkbox) => {
           checkbox.checked = skills.includes(checkbox.value);
         });
-      });
-
-      // Sync color picker with hex input
-      colorPicker.addEventListener('input', (e) => {
-        colorInput.value = e.target.value.substring(1).toUpperCase();
         updatePreview();
       });
-
-      colorInput.addEventListener('input', (e) => {
-        const hex = e.target.value.replace(/[^0-9A-Fa-f]/g, '').substring(0, 6);
-        colorInput.value = hex.toUpperCase();
-        if (hex.length === 6) {
-          colorPicker.value = '#' + hex;
-        }
-      });
-
-      bgPicker.addEventListener('input', (e) => {
-        bgInput.value = e.target.value.substring(1).toUpperCase();
-        updatePreview();
-      });
-
-      bgInput.addEventListener('input', (e) => {
-        const hex = e.target.value.replace(/[^0-9A-Fa-f]/g, '').substring(0, 6);
-        bgInput.value = hex.toUpperCase();
-        if (hex.length === 6) {
-          bgPicker.value = '#' + hex;
-        }
-      });
-
-      // Update range value displays
-      fontSizeInput.addEventListener('input', () => {
-        fontSizeValue.textContent = fontSizeInput.value;
-      });
-
-      speedInput.addEventListener('input', () => {
-        speedValue.textContent = speedInput.value;
-      });
-
-      // Update font preview
-      fontSelect.addEventListener('change', () => {
-        fontPreview.style.fontFamily = fontSelect.value;
-        updatePreview();
-      });
-
-      // Auto update on input change
-      const inputs = [
-        textInput,
-        skillsInput,
-        widthInput,
-        heightInput,
-        fontSizeInput,
-        speedInput,
-        colorInput,
-        bgInput,
-      ];
-      inputs.forEach((input) => {
-        input.addEventListener('change', updatePreview);
-      });
-
-      function buildUrl() {
-        if (getScene()) return buildQuestUrl();
-
-        const isMarioMode = modeSelect.value === 'mario';
-        const params = new URLSearchParams();
-
-        if (isMarioMode) {
-          // In Octocat mode, width/height are always fixed at 400x250 (not configurable)
-          // Icon style always uses skillicons.dev
-          params.set('skills', getSkillNames().join(','));
-          params.set('useSkillIcons', 'true');
-          params.set('skillIconsTheme', iconThemeSelect.value);
-          return `${baseUrl}/api/mario?${params.toString()}`;
-        } else {
-          params.set('width', widthInput.value);
-          params.set('height', heightInput.value);
-          params.set('fontSize', fontSizeInput.value);
-          params.set('color', colorInput.value);
-          params.set('bg', bgInput.value);
-          params.set('font', fontSelect.value);
-          params.set('text', textInput.value);
-          params.set('speed', speedInput.value);
-          return `${baseUrl}/api/typing?${params.toString()}`;
-        }
-      }
-
-      function buildCode(url) {
-        if (getScene()) return buildQuestCode(url);
-        if (modeSelect.value === 'typing') return pictureTag(imageTag(url, textInput.value));
-        return `<p align="center">
-  ${pictureTag(imageTag(url, 'Skill Icons Animation'))}
-</p>`;
-      }
 
       // The preview is the README code itself. Menus start open, and stay as the user left them
       let menuOpen = true;
@@ -1284,8 +1010,8 @@ ${content}
       function updatePreview() {
         clearTimeout(previewTimer);
         previewTimer = undefined;
-        const url = buildUrl();
-        const code = buildCode(url);
+        const url = buildQuestUrl();
+        const code = buildQuestCode(url);
         apiUrlInput.value = url;
         readmeCode.value = code;
 

@@ -63,12 +63,12 @@ function dotsToPath(
 const glyphBits = Buffer.from(GLYPH_BITS, 'base64');
 const glyphIndex = new Map(Array.from(GLYPH_CHARS).map((char, i) => [char, i]));
 
-export function hasGlyph(char: string): boolean {
+function hasGlyph(char: string): boolean {
   return glyphIndex.has(char);
 }
 
 /** Path data for one 8x8 character. Unknown characters are drawn as "?" */
-export function glyphPath(char: string, x: number, y: number, scale = 1): string {
+function glyphPath(char: string, x: number, y: number, scale = 1): string {
   if (char === ' ' || char === '\u3000') return '';
   const offset = (glyphIndex.get(char) ?? glyphIndex.get('?')!) * 8;
   return dotsToPath(
