@@ -68,10 +68,11 @@ RPG-style screens meant to be stacked in one README; `examples/quest-profile/` s
 
 ### Mario animation timing
 
-- The icon list repeats up to at least 100 icons, each with its own `begin` delay. The score increments at each collision, and the CLEAR screen covers everything at the 50th.
+- The icon list repeats to 55 icons, each with its own `begin` delay. The score increments at each collision, and the CLEAR screen covers everything at the 50th (`CLEAR_SCORE`). Only the first 50 skills are used.
+- Each distinct badge is drawn once in `<defs>` and the stream refers to it with `<use>`. Some skillicons.dev icons are 200KB, and GitHub does not display images over 5MB.
 - Collision time is computed twice: in `createTechIcon` (icon movement) and in `generateRunningMario` (score and CLEAR screen). Both hard-code the same geometry (icon size 50, Octocat scale 2.2, pixel size 3, duration 5s), so change them together or the score drifts from the visuals.
 - The handler fixes the size at 400x250. `text`, `color` and `fontSize` are parsed but the generator does not use them.
-- If an icon fetch fails, that skill falls back to the pixel-art badge used when `useSkillIcons` is off.
+- If an icon fetch fails or skillicons.dev has no such icon (it still returns 200, with the word `undefined` in the SVG), that skill falls back to the pixel-art badge used when `useSkillIcons` is off. A failed fetch also shortens the cache to 60 seconds.
 
 ### Changes that span files
 

@@ -26,9 +26,12 @@ export interface MarioSvgOptions {
   useSkillIcons: boolean;
   /** skillicons theme (light/dark) */
   skillIconsTheme: 'light' | 'dark';
-  /** Skill icon SVG content (skill name -> SVG string mapping) */
-  skillIconSvgs?: Record<string, string>;
+  /** Skill icon SVG content, by skillicons.dev icon name. Skills without one get a pixel art badge */
+  skillIconSvgs?: Map<string, string>;
 }
+
+/** Score at which the CLEAR screen covers everything */
+const CLEAR_SCORE = 50;
 
 /** Default settings */
 export const defaultMarioOptions: MarioSvgOptions = {
@@ -68,6 +71,24 @@ function escapeXml(str: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+}
+
+/**
+ * Split the skills parameter. Skills past the CLEAR screen would never be seen, so they are dropped
+ */
+export function parseSkills(skills: string): string[] {
+  return skills
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+    .slice(0, CLEAR_SCORE);
+}
+
+/**
+ * Look up a skill name in a table, ignoring inherited keys such as "constructor"
+ */
+function lookup<T>(table: Record<string, T>, tech: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(table, tech) ? table[tech] : undefined;
 }
 
 /**
@@ -256,6 +277,8 @@ export function getSkillIconName(tech: string): string {
     Neovim: 'neovim',
     Electron: 'electron',
     'React Native': 'react',
+    ReactNative: 'react',
+    AdonisJS: 'adonis',
     Unity: 'unity',
     Unreal: 'unreal',
     Blender: 'blender',
@@ -272,7 +295,7 @@ export function getSkillIconName(tech: string): string {
     Ansible: 'ansible',
   };
 
-  return mapping[tech] || tech.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return lookup(mapping, tech) ?? tech.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
 /**
@@ -319,7 +342,7 @@ export function getTechColor(tech: string): { bg: string; text: string } {
     Flutter: { bg: '#02569B', text: '#FFFFFF' },
   };
 
-  return colors[tech] || { bg: '#6e7781', text: '#FFFFFF' };
+  return lookup(colors, tech) ?? { bg: '#6e7781', text: '#FFFFFF' };
 }
 
 /**
@@ -331,20 +354,69 @@ function getFlyDirection(index: number): { x: number; y: number } {
 }
 
 /**
- * Create tech stack icon (Famicom-style pixel art badge or skillicons.dev)
+ * Draw the 50x50 badge of a skill at the origin (skillicons.dev icon or Famicom-style pixel art)
+ */
+function createBadge(tech: string, opts: MarioSvgOptions): string {
+  const iconSize = 50;
+  const iconSvg = opts.useSkillIcons ? opts.skillIconSvgs?.get(getSkillIconName(tech)) : undefined;
+
+  if (iconSvg) {
+    // Extract the inner content of the SVG (remove outer <svg> tag)
+    const svgMatch = iconSvg.match(/<svg[^>]*>([\s\S]*)<\/svg>/i);
+    const innerSvg = svgMatch ? svgMatch[1] : iconSvg;
+
+    // Use <g> tag instead of nested <svg> to avoid GitHub sanitizer issues
+    // Scale from 256x256 (skillicons viewBox) to iconSize (50)
+    return `
+    <!-- skillicons.dev icon embedded -->
+    <g transform="scale(${iconSize / 256})">
+      ${innerSvg}
+    </g>`;
+  }
+
+  const colors = getTechColor(tech);
+  const pixelSize = 4;
+  const inner = iconSize - pixelSize * 2;
+  const far = iconSize - pixelSize;
+  const initial = Array.from(tech)[0].toUpperCase();
+
+  return `
+    <!-- Badge background (pixel-style rounded corners) -->
+    <rect x="${pixelSize}" y="0" width="${inner}" height="${pixelSize}" fill="${colors.bg}"/>
+    <rect x="0" y="${pixelSize}" width="${iconSize}" height="${inner}" fill="${colors.bg}"/>
+    <rect x="${pixelSize}" y="${far}" width="${inner}" height="${pixelSize}" fill="${colors.bg}"/>
+
+    <!-- Pixel-style border -->
+    <rect x="${pixelSize}" y="0" width="${inner}" height="${pixelSize}" fill="none" stroke="#000" stroke-width="1"/>
+    <rect x="0" y="${pixelSize}" width="${pixelSize}" height="${inner}" fill="#000"/>
+    <rect x="${far}" y="${pixelSize}" width="${pixelSize}" height="${inner}" fill="#000"/>
+    <rect x="${pixelSize}" y="${far}" width="${inner}" height="${pixelSize}" fill="none" stroke="#000" stroke-width="1"/>
+
+    <!-- First letter of tech name -->
+    <text
+      x="${iconSize / 2}"
+      y="${iconSize / 2 + 8}"
+      font-size="20"
+      font-weight="bold"
+      fill="${colors.text}"
+      text-anchor="middle"
+      font-family="'Press Start 2P', monospace"
+    >${escapeXml(initial)}</text>`;
+}
+
+/**
+ * Create a tech icon that flows in from the right and flies off when it hits the Octocat
  */
 function createTechIcon(
   tech: string,
+  badgeId: string,
   x: number,
   y: number,
   delay: number,
-  opts: MarioSvgOptions,
   index: number = 0,
   octocatX: number = 100
 ): string {
-  const colors = getTechColor(tech);
   const iconSize = 50;
-  const pixelSize = 4;
   const flyDir = getFlyDirection(index);
 
   // Position-based collision detection
@@ -363,81 +435,6 @@ function createTechIcon(
   // Distance from icon's start position to collision
   const moveToCollision = x - collisionX;
 
-  // When using skillicons.dev
-  let badge: string;
-  if (opts.useSkillIcons) {
-    // Use SVG content if provided, otherwise fall back to pixel art
-    if (opts.skillIconSvgs && opts.skillIconSvgs[tech] && opts.skillIconSvgs[tech].trim() !== '') {
-      const svgContent = opts.skillIconSvgs[tech];
-      // Extract the inner content of the SVG (remove outer <svg> tag)
-      const svgMatch = svgContent.match(/<svg[^>]*>([\s\S]*)<\/svg>/i);
-      const innerSvg = svgMatch ? svgMatch[1] : svgContent;
-
-      // Use <g> tag instead of nested <svg> to avoid GitHub sanitizer issues
-      // Scale from 256x256 (skillicons viewBox) to iconSize (50)
-      const scale = iconSize / 256;
-
-      badge = `
-    <!-- skillicons.dev icon embedded -->
-    <g transform="scale(${scale})">
-      ${innerSvg}
-    </g>
-  `;
-    } else {
-      // Fall back to pixel art badge if SVG content is not available
-      const colors = getTechColor(tech);
-      badge = `
-    <!-- Badge background (pixel-style rounded corners) -->
-    <rect x="${x + pixelSize}" y="${y}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="${colors.bg}"/>
-    <rect x="${x}" y="${y + pixelSize}" width="${iconSize}" height="${iconSize - pixelSize * 2}" fill="${colors.bg}"/>
-    <rect x="${x + pixelSize}" y="${y + iconSize - pixelSize}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="${colors.bg}"/>
-
-    <!-- Pixel-style border -->
-    <rect x="${x + pixelSize}" y="${y}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="none" stroke="#000" stroke-width="1"/>
-    <rect x="${x}" y="${y + pixelSize}" width="${pixelSize}" height="${iconSize - pixelSize * 2}" fill="#000"/>
-    <rect x="${x + iconSize - pixelSize}" y="${y + pixelSize}" width="${pixelSize}" height="${iconSize - pixelSize * 2}" fill="#000"/>
-    <rect x="${x + pixelSize}" y="${y + iconSize - pixelSize}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="none" stroke="#000" stroke-width="1"/>
-
-    <!-- First letter of tech name -->
-    <text
-      x="${x + iconSize / 2}"
-      y="${y + iconSize / 2 + 8}"
-      font-size="20"
-      font-weight="bold"
-      fill="${colors.text}"
-      text-anchor="middle"
-      font-family="'Press Start 2P', monospace"
-    >${escapeXml(tech.charAt(0).toUpperCase())}</text>
-  `;
-    }
-  } else {
-    // Famicom-style pixel art badge
-    const colors = getTechColor(tech);
-    badge = `
-    <!-- Badge background (pixel-style rounded corners) -->
-    <rect x="${x + pixelSize}" y="${y}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="${colors.bg}"/>
-    <rect x="${x}" y="${y + pixelSize}" width="${iconSize}" height="${iconSize - pixelSize * 2}" fill="${colors.bg}"/>
-    <rect x="${x + pixelSize}" y="${y + iconSize - pixelSize}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="${colors.bg}"/>
-
-    <!-- Pixel-style border -->
-    <rect x="${x + pixelSize}" y="${y}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="none" stroke="#000" stroke-width="1"/>
-    <rect x="${x}" y="${y + pixelSize}" width="${pixelSize}" height="${iconSize - pixelSize * 2}" fill="#000"/>
-    <rect x="${x + iconSize - pixelSize}" y="${y + pixelSize}" width="${pixelSize}" height="${iconSize - pixelSize * 2}" fill="#000"/>
-    <rect x="${x + pixelSize}" y="${y + iconSize - pixelSize}" width="${iconSize - pixelSize * 2}" height="${pixelSize}" fill="none" stroke="#000" stroke-width="1"/>
-
-    <!-- First letter of tech name -->
-    <text
-      x="${x + iconSize / 2}"
-      y="${y + iconSize / 2 + 8}"
-      font-size="20"
-      font-weight="bold"
-      fill="${colors.text}"
-      text-anchor="middle"
-      font-family="'Press Start 2P', monospace"
-    >${escapeXml(tech.charAt(0).toUpperCase())}</text>
-  `;
-  }
-
   // Calculate animation duration
   const collisionDuration = (moveToCollision / totalMoveDistance) * animationDuration; // Duration until collision
   const flyDuration = 0.8; // Duration of flight
@@ -447,9 +444,9 @@ function createTechIcon(
   const collisionKeyTime = collisionDuration / totalAnimDuration;
 
   return `
-    <g id="tech-${tech}-${delay}">
+    <g>
       <g transform="translate(${x}, ${y})">
-        ${badge}
+        <use href="#${badgeId}"/>
         <animate
           attributeName="opacity"
           values="1;1;0"
@@ -490,11 +487,19 @@ function createTechIcon(
  * Octocat running and knocking down tech icons animation
  */
 function generateRunningMario(opts: MarioSvgOptions): string {
-  // Parse tech stack
-  const skills = opts.skills
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+  const font = escapeXml(opts.font);
+  const skills = parseSkills(opts.skills);
+
+  // Draw each distinct badge once and refer to it from the stream. Some icons are 200KB, and
+  // GitHub does not display images over 5MB
+  const badgeIds = new Map<string, string>();
+  const skillBadges = skills.map((tech) => {
+    const badge = createBadge(tech, opts);
+    const id = badgeIds.get(badge) ?? `badge-${badgeIds.size}`;
+    badgeIds.set(badge, id);
+    return id;
+  });
+  const badgeDefs = Array.from(badgeIds, ([badge, id]) => `<g id="${id}">${badge}</g>`).join('');
 
   // Octocat position (left-aligned for width 400)
   const octocatY = opts.height - 130;
@@ -549,12 +554,8 @@ function generateRunningMario(opts: MarioSvgOptions): string {
 
   // Generate tech icons (flowing from right, looped for continuous stream)
   const hasSkills = skills.length > 0;
-  // Need 100 icons to reach score of 100
-  const minFlowIcons = 100;
-  const flowCount = hasSkills ? Math.max(skills.length, minFlowIcons) : 0;
-  const flowSkills = hasSkills
-    ? Array.from({ length: flowCount }, (_, i) => skills[i % skills.length])
-    : [];
+  // The last few are still on their way when the CLEAR screen fades in
+  const flowCount = hasSkills ? CLEAR_SCORE + 5 : 0;
   const delaySpacing = opts.useSkillIcons ? 1.2 : 0.8;
   const baseDelay = 0.5;
   const startX = opts.width + 50;
@@ -569,24 +570,22 @@ function generateRunningMario(opts: MarioSvgOptions): string {
   const animationDuration = 5;
   const moveToCollision = startX - collisionX;
 
-  const collisionTimes = flowSkills.map((tech, i) => {
+  const collisionTimes = Array.from({ length: flowCount }, (_, i) => {
     const delay = baseDelay + i * delaySpacing;
     const collisionDuration = (moveToCollision / totalMoveDistance) * animationDuration;
     return delay + collisionDuration;
   });
 
-  const techIcons = flowSkills
-    .map((tech, i) => {
-      const iconY = octocatY - 10;
-      const delay = baseDelay + i * delaySpacing; // Appear in sequence (steady tempo)
+  const techIcons = Array.from({ length: flowCount }, (_, i) => {
+    const skill = i % skills.length;
+    const iconY = octocatY - 10;
+    const delay = baseDelay + i * delaySpacing; // Appear in sequence (steady tempo)
 
-      return createTechIcon(tech, startX, iconY, delay, opts, i, octocatX);
-    })
-    .join('');
+    return createTechIcon(skills[skill], skillBadges[skill], startX, iconY, delay, i, octocatX);
+  }).join('');
 
   // Score display with incremental updates
-  // Create score values from 0 to min(flowCount, 100)
-  const maxScore = Math.min(flowCount, 100);
+  const maxScore = hasSkills ? CLEAR_SCORE : 0;
   const scoreElements = Array.from({ length: maxScore + 1 }, (_, score) => {
     const showStart = score === 0 ? '0s' : `${collisionTimes[score - 1]}s`;
     const hideStart = score < maxScore ? `${collisionTimes[score]}s` : 'indefinite';
@@ -596,7 +595,7 @@ function generateRunningMario(opts: MarioSvgOptions): string {
         x="30"
         y="30"
         fill="#FFFFFF"
-        font-family="'${opts.font}', monospace"
+        font-family="'${font}', monospace"
         font-size="16"
         stroke="#000000"
         stroke-width="2"
@@ -604,10 +603,18 @@ function generateRunningMario(opts: MarioSvgOptions): string {
         opacity="${score === 0 ? '1' : '0'}"
       >
         SCORE: ${score}
-        ${score > 0 ? `
-        <set attributeName="opacity" to="1" begin="${showStart}" fill="freeze" />` : ''}
-        ${hideStart !== 'indefinite' ? `
-        <set attributeName="opacity" to="0" begin="${hideStart}" fill="freeze" />` : ''}
+        ${
+          score > 0
+            ? `
+        <set attributeName="opacity" to="1" begin="${showStart}" fill="freeze" />`
+            : ''
+        }
+        ${
+          hideStart !== 'indefinite'
+            ? `
+        <set attributeName="opacity" to="0" begin="${hideStart}" fill="freeze" />`
+            : ''
+        }
       </text>`;
   }).join('');
 
@@ -616,10 +623,11 @@ function generateRunningMario(opts: MarioSvgOptions): string {
       ${scoreElements}
     </g>`;
 
-  // Clear screen (appears when score reaches 50)
-  const hasClearScreen = maxScore >= 50;
-  const clearTime = hasClearScreen ? collisionTimes[49] : 999;
-  const clearScreen = hasClearScreen ? `
+  // Clear screen (appears when the score reaches CLEAR_SCORE)
+  const clearTime = collisionTimes[CLEAR_SCORE - 1];
+  const clearScreen = hasSkills
+    ? `
+    <defs>${badgeDefs}</defs>
     <g id="game-elements">
       ${octocat}
       ${techIcons}
@@ -639,7 +647,7 @@ function generateRunningMario(opts: MarioSvgOptions): string {
         x="${opts.width / 2}"
         y="${opts.height / 2 - 30}"
         fill="#FFD700"
-        font-family="'${opts.font}', monospace"
+        font-family="'${font}', monospace"
         font-size="32"
         text-anchor="middle"
         stroke="#000000"
@@ -652,14 +660,14 @@ function generateRunningMario(opts: MarioSvgOptions): string {
         x="${opts.width / 2}"
         y="${opts.height / 2 + 20}"
         fill="#FFFFFF"
-        font-family="'${opts.font}', monospace"
+        font-family="'${font}', monospace"
         font-size="16"
         text-anchor="middle"
         stroke="#000000"
         stroke-width="2"
         paint-order="stroke"
       >
-        SCORE: 50
+        SCORE: ${CLEAR_SCORE}
       </text>
       <animate
         attributeName="opacity"
@@ -669,7 +677,8 @@ function generateRunningMario(opts: MarioSvgOptions): string {
         dur="0.5s"
         fill="freeze"
       />
-    </g>` : `${octocat}${techIcons}${scoreText}`;
+    </g>`
+    : `${octocat}${scoreText}`;
 
   return clearScreen;
 }
