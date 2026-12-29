@@ -70,6 +70,7 @@
       }
       input[type='text'],
       input[type='number'],
+      textarea,
       select {
         width: 100%;
         padding: 10px 12px;
@@ -82,6 +83,7 @@
       }
       input[type='text']:focus,
       input[type='number']:focus,
+      textarea:focus,
       select:focus {
         outline: none;
         border-color: #e94560;
@@ -144,11 +146,41 @@
         justify-content: center;
         overflow: auto;
       }
-      .preview-container img,
-      .preview-container object {
+      .preview-container > * {
+        max-width: 100%;
+      }
+      .preview-container > details {
+        width: 100%;
+        text-align: center;
+      }
+      .preview-container summary {
+        cursor: pointer;
+      }
+      .preview-container img {
         max-width: 100%;
         height: auto;
-        display: block;
+        vertical-align: middle;
+      }
+      .quest-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 15px;
+      }
+      .quest-fields .wide {
+        grid-column: 1 / -1;
+      }
+      .quest-fields textarea {
+        font-family: inherit;
+        resize: vertical;
+      }
+      ::placeholder {
+        color: #8a9bb8;
+      }
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
       }
       .url-section {
         margin-top: 20px;
@@ -276,8 +308,11 @@
           <div class="form-group">
             <label for="mode">Animation Mode</label>
             <select id="mode">
-              <option value="typing">Typing Style</option>
-              <option value="mario">Skill Icon Animation</option>
+              <optgroup label="Quest Screens" id="questModes"></optgroup>
+              <optgroup label="Other Animations">
+                <option value="typing">Typing Style</option>
+                <option value="mario">Skill Icon Animation</option>
+              </optgroup>
             </select>
           </div>
 
@@ -288,15 +323,15 @@
           </div>
 
           <div class="form-group" id="skillsGroup" style="display: none">
-            <label for="skills">Tech Stack (for Skill Icon Animation)</label>
+            <label for="skills">Tech Stack</label>
             <input
               type="text"
               id="skills"
-              value="React,Vue,Java,Python,Node"
+              value="React,Vue,Python,Java,NodeJS"
               placeholder="Enter tech stack separated by commas"
               readonly
             />
-            <p class="hint">Select skill icons to display (select from checkboxes below)</p>
+            <p class="hint" id="skillsHint">Select skill icons to display (select from checkboxes below)</p>
 
             <div id="skillsCheckboxContainer" style="max-height: 300px; overflow-y: auto; margin-top: 10px; border: 1px solid #0f3460; border-radius: 6px; padding: 12px; background: #0f3460;">
               <!-- Frontend -->
@@ -554,6 +589,9 @@
             </div>
           </div>
 
+          <div class="quest-fields" id="questFields"></div>
+          <p class="hint" id="questHint">Empty fields use the values shown in gray.</p>
+
           <div class="form-group" id="iconThemeGroup" style="display: none">
             <label for="iconTheme">Icon Theme (skillicons.dev)</label>
             <select id="iconTheme">
@@ -584,7 +622,7 @@
           <div class="form-group" id="speedGroup">
             <label for="speed">Typing Speed</label>
             <div class="range-wrapper">
-              <input type="range" id="speed" value="3" min="1" max="10" />
+              <input type="range" id="speed" value="3" min="1" max="5" />
               <span class="range-value" id="speedValue">3</span>
             </div>
           </div>
@@ -625,33 +663,25 @@
           <h2 class="panel-title">Preview</h2>
 
           <div class="preview-container" id="previewContainer">
-            <object id="preview" type="image/svg+xml" data="">
-              <img id="previewFallback" alt="SVG Preview" />
-            </object>
           </div>
 
           <div class="url-section">
             <p class="section-label">API URL</p>
             <div class="url-wrapper">
               <input type="text" id="apiUrl" class="url-input" readonly />
-              <button class="copy-btn" onclick="copyUrl()">Copy</button>
+              <button class="copy-btn" onclick="copyText(this, 'apiUrl')">Copy</button>
             </div>
           </div>
 
           <div class="markdown-section">
-            <p class="section-label">Markdown (for README)</p>
+            <p class="section-label">Code for README</p>
             <div class="url-wrapper">
-              <input type="text" id="markdownCode" class="markdown-code" readonly />
-              <button class="copy-btn" onclick="copyMarkdown()">Copy</button>
+              <textarea id="readmeCode" class="markdown-code" readonly rows="8" style="resize: vertical;"></textarea>
+              <button class="copy-btn" onclick="copyText(this, 'readmeCode')">Copy</button>
             </div>
-          </div>
-
-          <div class="markdown-section" id="htmlEmbedSection" style="display: none">
-            <p class="section-label">HTML Embed (for README)</p>
-            <div class="url-wrapper">
-              <textarea id="htmlEmbed" class="markdown-code" readonly rows="5" style="resize: vertical;"></textarea>
-              <button class="copy-btn" onclick="copyHtmlEmbed()">Copy</button>
-            </div>
+            <p class="hint">
+              &lt;picture&gt; keeps a click from opening the image in a new tab on GitHub.
+            </p>
           </div>
         </div>
       </div>
@@ -681,11 +711,408 @@
       const bgPicker = document.getElementById('bgPicker');
       const fontSelect = document.getElementById('font');
       const fontPreview = document.getElementById('fontPreview');
-      const preview = document.getElementById('preview');
+      const previewContainer = document.getElementById('previewContainer');
       const apiUrlInput = document.getElementById('apiUrl');
-      const markdownCode = document.getElementById('markdownCode');
-      const htmlEmbedSection = document.getElementById('htmlEmbedSection');
-      const htmlEmbedInput = document.getElementById('htmlEmbed');
+      const readmeCode = document.getElementById('readmeCode');
+      const questFields = document.getElementById('questFields');
+      const skillsHint = document.getElementById('skillsHint');
+
+      // Quest screens. Limits and defaults (shown as placeholders) follow src/lib/quest/.
+      // A placeholder is a string, one string per language, or a function returning either
+      const CHARACTERS = {
+        hero: { ja: 'ゆうしゃ', en: 'HERO' },
+        mage: { ja: 'まほうつかい', en: 'MAGE' },
+        warrior: { ja: 'せんし', en: 'WARRIOR' },
+        ninja: { ja: 'にんじゃ', en: 'NINJA' },
+        fighter: { ja: 'かくとうか', en: 'FIGHTER' },
+      };
+      const LINK_LABELS = {
+        x: 'X',
+        mail: { ja: 'メール', en: 'MAIL' },
+        github: 'GITHUB',
+        web: { ja: 'サイト', en: 'WEB' },
+        linkedin: 'LINKEDIN',
+        discord: 'DISCORD',
+        youtube: 'YOUTUBE',
+        instagram: 'INSTA',
+        bluesky: 'BLUESKY',
+        zenn: 'ZENN',
+        qiita: 'QIITA',
+        note: 'NOTE',
+      };
+
+      // The labels in front of the equipment are longer in English
+      const EQUIPMENT_MAX = { ja: 21, en: 18 };
+
+      // Shared fields keep their value when the screen changes
+      const CHAR = {
+        param: 'char',
+        label: 'Character',
+        type: 'select',
+        shared: true,
+        options: Object.keys(CHARACTERS).map((id) => [id, id[0].toUpperCase() + id.slice(1)]),
+      };
+      const LANG = {
+        param: 'lang',
+        label: 'Language of Fixed Wording',
+        type: 'select',
+        shared: true,
+        options: [
+          ['ja', '日本語'],
+          ['en', 'English'],
+        ],
+      };
+      const nameField = (max, placeholder = () => CHARACTERS[fieldValue('char')]) => ({
+        param: 'name',
+        label: 'Name',
+        max,
+        placeholder,
+        shared: true,
+      });
+      const textField = (param, label, max, placeholder = '') => ({ param, label, max, placeholder });
+      const numberField = (param, label, max, placeholder, min = 0) => ({
+        param,
+        label,
+        type: 'number',
+        min,
+        max,
+        placeholder,
+      });
+      const linesField = (param, label, rows, hint, placeholder) => ({
+        param,
+        label,
+        type: 'lines',
+        rows,
+        hint,
+        placeholder,
+      });
+      // Fields without a param only change the README code
+      const linkField = (hint, placeholder) => ({
+        id: 'href',
+        label: 'Link',
+        wide: true,
+        hint,
+        placeholder,
+      });
+
+      const SCENES = {
+        title: {
+          label: 'Title Screen',
+          fields: [nameField(28, 'YOUR NAME'), textField('title', 'Title', 28, 'QUEST'), CHAR],
+          alt: () => `${fieldValue('name')} ${fieldValue('title')}`,
+        },
+        message: {
+          label: 'Message',
+          fields: [
+            linesField('text', 'Text', 4, 'Up to 4 lines of 28 characters.', {
+              ja: 'やあ よくきたね。\nここは エンジニアの むらだよ。',
+              en: 'Welcome traveler!\nThis is a village of devs.',
+            }),
+            LANG,
+          ],
+          command: { ja: 'よむ', en: 'READ' },
+          alt: () => fieldValue('text'),
+        },
+        status: {
+          label: 'Status',
+          fields: [
+            nameField(12, 'YOUR NAME'),
+            textField('job', 'Job', 17, 'ENGINEER'),
+            numberField('lv', 'Level', 99, '28', 1),
+            numberField('exp', 'EXP', undefined, '1024'),
+            numberField('hp', 'HP', 999, '80'),
+            numberField('maxHp', 'Max HP', 999, '100'),
+            numberField('mp', 'MP', 999, '40'),
+            numberField('maxMp', 'Max MP', 999, '100'),
+            numberField('gold', 'Gold', undefined, '256'),
+            textField('weapon', 'Weapon', EQUIPMENT_MAX, 'TYPESCRIPT'),
+            textField('armor', 'Armor', EQUIPMENT_MAX, 'REACT'),
+            textField('shield', 'Shield', EQUIPMENT_MAX, 'JEST'),
+            textField('item', 'Item', EQUIPMENT_MAX, 'DOCKER'),
+            CHAR,
+            LANG,
+          ],
+          command: { ja: 'つよさ', en: 'STATUS' },
+          alt: () => `${fieldValue('name')} ${fieldValue('job')} LV${fieldValue('lv')}`,
+        },
+        skills: {
+          label: 'Skills',
+          fields: [nameField(7), CHAR, LANG],
+          command: { ja: 'わざを みる', en: 'USE SKILLS' },
+          alt: () => `Skills: ${getSkills().join(', ')}`,
+        },
+        talk: {
+          label: 'Talk',
+          fields: [
+            linesField('text', 'Text', 3, 'Up to 3 lines of 28 characters.', {
+              ja: 'いつでも へんじを まっている。',
+              en: 'Awaiting your reply.',
+            }),
+            nameField(10),
+            CHAR,
+            LANG,
+          ],
+          command: { ja: 'はなす', en: 'TALK' },
+          alt: () => fieldValue('text'),
+        },
+        link: {
+          label: 'Contact Button',
+          width: 160,
+          fields: [
+            {
+              param: 'icon',
+              label: 'Icon',
+              type: 'select',
+              options: Object.keys(LINK_LABELS).map((id) => [id, id]),
+            },
+            textField('text', 'Label', 8, () => LINK_LABELS[fieldValue('icon')]),
+            linkField('Where a click goes: a URL, or mailto: and an address.', () =>
+              fieldValue('icon') === 'mail' ? 'mailto:you@example.com' : 'https://...'
+            ),
+            LANG,
+          ],
+          alt: () => fieldValue('text'),
+        },
+        chest: {
+          label: 'Treasure Chest',
+          fields: [CHAR, LANG],
+          command: { ja: 'しらべる', en: 'SEARCH' },
+          alt: () => (fieldValue('lang') === 'ja' ? 'たからばこ' : 'Treasure chest'),
+        },
+        command: {
+          label: 'Command',
+          fields: [
+            textField('text', 'Command', 12, { ja: 'はなす', en: 'TALK' }),
+            textField('hint', 'Note on the Right', 15),
+            linkField(
+              'Leave empty for a menu that opens on click, or set where a click goes.',
+              'README.en.md'
+            ),
+            LANG,
+          ],
+          alt: () => fieldValue('text'),
+        },
+        save: {
+          label: 'Save Slot',
+          fields: [
+            numberField('no', 'Number', 9, '1', 1),
+            numberField('lv', 'Level', 99, '1', 1),
+            { ...textField('name', 'Project', 20, 'PROJECT-A'), wide: true },
+            {
+              ...textField('text', 'Description', 20, {
+                ja: 'さいしょの ぼうけん',
+                en: 'The first quest',
+              }),
+              wide: true,
+            },
+            linkField('Where a click goes, such as the repository.', 'https://github.com/...'),
+            { param: 'clear', label: 'Show CLEAR', type: 'checkbox', wide: true },
+            LANG,
+          ],
+          alt: () => fieldValue('name'),
+        },
+        boss: {
+          label: 'Boss Battle',
+          fields: [
+            textField('boss', 'Boss', 15, { ja: 'しめきりドラゴン', en: 'DEADLINE DRAGON' }),
+            nameField(10),
+            numberField('hp', 'HP Left (0: Defeated)', 9999, '412'),
+            numberField('maxHp', 'Max HP', 9999, '999', 1),
+            numberField('damage', 'Damage', 9999, '128'),
+            CHAR,
+            LANG,
+          ],
+          command: { ja: 'たたかう', en: 'FIGHT' },
+          alt: () => fieldValue('boss'),
+        },
+        ending: {
+          label: 'Ending',
+          fields: [
+            linesField(
+              'credits',
+              'Credits',
+              6,
+              'One ROLE:NAME per line, up to 12.',
+              'PLANNING:YOUR NAME\nPROGRAM:YOUR NAME\nDEBUG:YOUR NAME\nSPECIAL THANKS:AND YOU'
+            ),
+            { ...textField('message', 'Last Words', 28, 'THANK YOU FOR PLAYING!'), wide: true },
+            CHAR,
+          ],
+          command: { ja: 'エンディング', en: 'ENDING' },
+          alt: () => fieldValue('message'),
+        },
+      };
+
+      // Added to every screen with a command to hide it behind
+      const MENU_FIELDS = [
+        { id: 'menu', label: 'Hide behind a command that opens on click', type: 'checkbox', wide: true },
+        {
+          id: 'menuText',
+          label: 'Command',
+          max: 12,
+          placeholder: () => getScene().command,
+          needsMenu: true,
+        },
+        { id: 'menuHint', label: 'Note on the Right', max: 15, placeholder: '', needsMenu: true },
+      ];
+
+      const fieldValues = {
+        char: 'hero',
+        lang: navigator.language.startsWith('ja') ? 'ja' : 'en',
+        'link.icon': 'x',
+      };
+      const getScene = () => SCENES[modeSelect.value];
+      const getFields = () => [...getScene().fields, ...(getScene().command ? MENU_FIELDS : [])];
+      const fieldKey = (field) =>
+        field.shared ? field.param : `${modeSelect.value}.${field.id ?? field.param}`;
+      const findField = (id) => getFields().find((field) => (field.id ?? field.param) === id);
+
+      function placeholderOf(field) {
+        let placeholder = field.placeholder ?? '';
+        if (typeof placeholder === 'function') placeholder = placeholder();
+        return typeof placeholder === 'string' ? placeholder : placeholder[fieldValues.lang];
+      }
+
+      /** What was entered, or the default. Lines are joined with spaces */
+      function fieldValue(id) {
+        const field = findField(id);
+        const value = fieldValues[fieldKey(field)] || placeholderOf(field);
+        return value.split(/\s*\n\s*/).join(' ').trim();
+      }
+
+      function createField(field) {
+        const key = fieldKey(field);
+        const group = document.createElement('div');
+        group.className = 'form-group';
+        if (field.wide || field.type === 'lines') group.classList.add('wide');
+        if (field.needsMenu) group.dataset.needsMenu = '';
+
+        const label = document.createElement('label');
+        const input = document.createElement(
+          { select: 'select', lines: 'textarea' }[field.type] ?? 'input'
+        );
+        input.id = `field-${field.id ?? field.param}`;
+        label.htmlFor = input.id;
+
+        if (field.type === 'checkbox') {
+          input.type = 'checkbox';
+          input.checked = Boolean(fieldValues[key]);
+          label.className = 'checkbox-label';
+          label.append(input, field.label);
+          group.append(label);
+        } else {
+          label.textContent = field.label;
+          if (field.type === 'select') {
+            input.append(...field.options.map(([value, text]) => new Option(text, value)));
+          } else if (field.type === 'lines') {
+            input.rows = field.rows;
+          } else if (field.type === 'number') {
+            input.type = 'number';
+            input.min = field.min;
+            if (field.max) input.max = field.max;
+          } else {
+            input.type = 'text';
+          }
+          input.value = fieldValues[key] ?? '';
+          group.append(label, input);
+        }
+        if (field.hint) {
+          const hint = document.createElement('p');
+          hint.className = 'hint';
+          hint.textContent = field.hint;
+          group.append(hint);
+        }
+
+        input.addEventListener('input', () => {
+          fieldValues[key] =
+            field.type === 'checkbox' ? (input.checked ? 'true' : '') : input.value.trim();
+          refreshFields();
+          schedulePreview();
+        });
+        return group;
+      }
+
+      /** Placeholders depend on the language, the character and the icon */
+      function refreshFields() {
+        getFields().forEach((field) => {
+          const input = document.getElementById(`field-${field.id ?? field.param}`);
+          if ('placeholder' in input) input.placeholder = placeholderOf(field);
+          if (input.type === 'text' && field.max) {
+            input.maxLength = field.max[fieldValues.lang] ?? field.max;
+          }
+        });
+        const menuOn = Boolean(fieldValues[`${modeSelect.value}.menu`]);
+        questFields.querySelectorAll('[data-needs-menu]').forEach((group) => {
+          group.style.display = menuOn ? 'block' : 'none';
+        });
+      }
+
+      function buildSceneUrl(scene, entries) {
+        const params = new URLSearchParams(entries.filter(([, value]) => value));
+        // Commas and colons are safe in a query, and easier to edit by hand when left as they are
+        const query = params.toString().replace(/%2C/g, ',').replace(/%3A/g, ':');
+        return `${baseUrl}/api/${scene}${query ? `?${query}` : ''}`;
+      }
+
+      // Japanese is the default of the API
+      const langEntry = () => ['lang', fieldValues.lang === 'ja' ? '' : fieldValues.lang];
+
+      function buildQuestUrl() {
+        const entries = getScene()
+          .fields.filter((field) => field.param)
+          .map((field) => {
+            if (field === LANG) return langEntry();
+            const value = fieldValues[fieldKey(field)] ?? '';
+            return [
+              field.param,
+              field.type === 'lines' ? value.split(/\s*\n\s*/).filter(Boolean).join(',') : value,
+            ];
+          });
+        if (modeSelect.value === 'skills') entries.push(['skills', getSkills().join(',')]);
+        return buildSceneUrl(modeSelect.value, entries);
+      }
+
+      // README code
+      const escapeHtml = (value) =>
+        value
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      const imageTag = (url, alt, width) =>
+        `<img src="${escapeHtml(url)}"${width ? ` width="${width}"` : ''} alt="${escapeHtml(alt)}" />`;
+      const pictureTag = (image) => `<picture>${image}</picture>`;
+      const menuTag = (commandUrl, alt, content) => `<details>
+<summary>${pictureTag(imageTag(commandUrl, alt, '90%'))}</summary>
+
+${content}
+
+</details>`;
+
+      /** Web addresses, mailto: and paths within the repository. Other schemes are ignored */
+      function getLink() {
+        const href = fieldValues[`${modeSelect.value}.href`] ?? '';
+        return /^(?!https?:|mailto:)[a-z][a-z0-9+.-]*:/i.test(href) ? '' : href;
+      }
+
+      function buildQuestCode(url) {
+        const scene = getScene();
+        const alt = scene.alt();
+        const link = getLink();
+        if (modeSelect.value === 'command' && !link) {
+          return menuTag(url, alt, '<!-- Put the images to show here -->');
+        }
+        const image = imageTag(url, alt, scene.width ?? 768);
+        const code = link ? `<a href="${escapeHtml(link)}">${image}</a>` : pictureTag(image);
+        if (!scene.command || !fieldValues[`${modeSelect.value}.menu`]) return code;
+
+        const commandUrl = buildSceneUrl('command', [
+          ['text', fieldValue('menuText')],
+          ['hint', fieldValues[`${modeSelect.value}.menuHint`]],
+          langEntry(),
+        ]);
+        return menuTag(commandUrl, fieldValue('menuText'), code);
+      }
 
       // Mode change handler
       const speedGroup = document.getElementById('speedGroup');
@@ -694,56 +1121,68 @@
       const fontSizeGroup = document.getElementById('fontSizeGroup');
       const sizeRow = document.getElementById('sizeRow');
 
+      document
+        .getElementById('questModes')
+        .append(...Object.entries(SCENES).map(([id, scene]) => new Option(scene.label, id)));
+      modeSelect.value = 'title';
+
+      function showMode() {
+        const mode = modeSelect.value;
+        const isQuest = Boolean(getScene());
+        const show = (element, visible, display = 'block') => {
+          element.style.display = visible ? display : 'none';
+        };
+
+        show(questFields, isQuest, 'grid');
+        show(document.getElementById('questHint'), isQuest);
+        show(skillsGroup, mode === 'mario' || mode === 'skills');
+        show(iconThemeGroup, mode === 'mario');
+        [textGroup, speedGroup, fontGroup, fontSizeGroup].forEach((group) =>
+          show(group, mode === 'typing')
+        );
+        [colorRow, sizeRow].forEach((row) => show(row, mode === 'typing', 'grid'));
+
+        // Icons exist only for the listed skills, but the skill battle takes any name
+        skillsInput.readOnly = mode === 'mario';
+        skillsHint.textContent =
+          mode === 'mario'
+            ? 'Select skill icons to display (select from checkboxes below)'
+            : 'Select below or type your own, up to 24. NAME:GENRE chooses the attack.';
+
+        questFields.replaceChildren(...(isQuest ? getFields().map(createField) : []));
+        if (isQuest) refreshFields();
+      }
+
       modeSelect.addEventListener('change', () => {
-        const isMarioMode = modeSelect.value === 'mario';
-
-        if (isMarioMode) {
-          skillsGroup.style.display = 'block';
-          iconThemeGroup.style.display = 'block';
-          htmlEmbedSection.style.display = 'block';
-          textGroup.style.display = 'none';
-          speedGroup.style.display = 'none';
-          colorRow.style.display = 'none';
-          fontGroup.style.display = 'none';
-          fontSizeGroup.style.display = 'none';
-          sizeRow.style.display = 'none';
-        } else {
-          skillsGroup.style.display = 'none';
-          iconThemeGroup.style.display = 'none';
-          htmlEmbedSection.style.display = 'none';
-          textGroup.style.display = 'block';
-          speedGroup.style.display = 'block';
-          colorRow.style.display = 'grid';
-          fontGroup.style.display = 'block';
-          fontSizeGroup.style.display = 'block';
-          sizeRow.style.display = 'grid';
-          textInput.value = 'HELLO WORLD';
-          textHint.textContent = 'Use commas to separate lines (e.g., Hello,World)';
-          widthInput.value = 600;
-          heightInput.value = 80;
-          bgInput.value = '000000';
-          bgPicker.value = '#000000';
-          colorInput.value = 'E80000';
-          colorPicker.value = '#E80000';
-        }
-
+        showMode();
         updatePreview();
       });
 
       // Icon theme change handler
       iconThemeSelect.addEventListener('change', updatePreview);
 
-      // Skills checkboxes handler
-      function updateSkillsFromCheckboxes() {
-        const checkboxes = document.querySelectorAll('#skillsCheckboxContainer input[type="checkbox"]:checked');
-        const selectedSkills = Array.from(checkboxes).map((cb) => cb.value);
-        skillsInput.value = selectedSkills.join(',');
-        updatePreview();
-      }
+      // Skills: the checkboxes add to and remove from the comma-separated list
+      const skillCheckboxes = document.querySelectorAll(
+        '#skillsCheckboxContainer input[type="checkbox"]'
+      );
+      const getSkills = () =>
+        skillsInput.value
+          .split(',')
+          .map((skill) => skill.trim())
+          .filter(Boolean);
 
-      // Add event listeners to all skill checkboxes
-      document.querySelectorAll('#skillsCheckboxContainer input[type="checkbox"]').forEach((checkbox) => {
-        checkbox.addEventListener('change', updateSkillsFromCheckboxes);
+      skillCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', () => {
+          const others = getSkills().filter((skill) => skill !== checkbox.value);
+          skillsInput.value = (checkbox.checked ? [...others, checkbox.value] : others).join(',');
+          updatePreview();
+        });
+      });
+      skillsInput.addEventListener('change', () => {
+        const skills = getSkills();
+        skillCheckboxes.forEach((checkbox) => {
+          checkbox.checked = skills.includes(checkbox.value);
+        });
       });
 
       // Sync color picker with hex input
@@ -804,6 +1243,8 @@
       });
 
       function buildUrl() {
+        if (getScene()) return buildQuestUrl();
+
         const isMarioMode = modeSelect.value === 'mario';
         const params = new URLSearchParams();
 
@@ -827,64 +1268,60 @@
         }
       }
 
-      function updatePreview() {
-        const url = buildUrl();
-        preview.data = url;
-        // フォールバック用のimg要素も更新
-        const fallbackImg = document.getElementById('previewFallback');
-        if (fallbackImg) {
-          fallbackImg.src = url;
-        }
-        apiUrlInput.value = url;
-        markdownCode.value = `![Famicom Profile](${url})`;
-
-        // Generate HTML embed for mario mode
-        const isMarioMode = modeSelect.value === 'mario';
-        if (isMarioMode) {
-          const htmlEmbed = `<p align="center">
-  <img src="${url}" alt="Skill Icons Animation" />
+      function buildCode(url) {
+        if (getScene()) return buildQuestCode(url);
+        if (modeSelect.value === 'typing') return pictureTag(imageTag(url, textInput.value));
+        return `<p align="center">
+  ${pictureTag(imageTag(url, 'Skill Icons Animation'))}
 </p>`;
-          htmlEmbedInput.value = htmlEmbed;
-        }
       }
 
-      function copyUrl() {
-        navigator.clipboard.writeText(apiUrlInput.value).then(() => {
-          const btn = event.target;
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(() => {
-            btn.textContent = 'Copy';
-            btn.classList.remove('copied');
-          }, 2000);
+      // The preview is the README code itself. Menus start open, and stay as the user left them
+      let menuOpen = true;
+
+      function updatePreview() {
+        clearTimeout(previewTimer);
+        previewTimer = undefined;
+        const url = buildUrl();
+        const code = buildCode(url);
+        apiUrlInput.value = url;
+        readmeCode.value = code;
+
+        previewContainer.innerHTML = code;
+        previewContainer.querySelectorAll('a').forEach((link) => {
+          link.target = '_blank';
+          link.rel = 'noopener';
+        });
+        previewContainer.querySelectorAll('details').forEach((menu) => {
+          menu.open = menuOpen;
+          menu.addEventListener('toggle', () => {
+            menuOpen = menu.open;
+          });
         });
       }
 
-      function copyMarkdown() {
-        navigator.clipboard.writeText(markdownCode.value).then(() => {
-          const btn = event.target;
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(() => {
-            btn.textContent = 'Copy';
-            btn.classList.remove('copied');
-          }, 2000);
-        });
+      // Wait for a pause in typing, since every preview is a request
+      let previewTimer;
+      function schedulePreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(updatePreview, 400);
       }
 
-      function copyHtmlEmbed() {
-        navigator.clipboard.writeText(htmlEmbedInput.value).then(() => {
-          const btn = event.target;
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
+      function copyText(button, id) {
+        // The code may still be waiting for a pause in typing
+        if (previewTimer) updatePreview();
+        navigator.clipboard.writeText(document.getElementById(id).value).then(() => {
+          button.textContent = 'Copied!';
+          button.classList.add('copied');
           setTimeout(() => {
-            btn.textContent = 'Copy';
-            btn.classList.remove('copied');
+            button.textContent = 'Copy';
+            button.classList.remove('copied');
           }, 2000);
         });
       }
 
       // Initial preview
+      showMode();
       updatePreview();
     </script>
   </body>

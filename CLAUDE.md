@@ -76,12 +76,13 @@ RPG-style screens meant to be stacked in one README; `examples/quest-profile/` s
 ### Changes that span files
 
 - **Adding a query param**: options interface and defaults in `src/lib/`, parsing in `api/`, `buildUrl()` and the form in `public/index.html`, and the README parameter table.
+- **Changing a quest scene's params, limits or defaults**: the scene's entry in `SCENES` in `public/index.html`, which builds its form, and the parameter tables in both READMEs. The form shows the API's defaults as placeholders, so the two must match.
 - **Adding a skill**: a checkbox in `public/index.html`; an entry in `getSkillIconName` if the skillicons.dev ID is not just the name lowercased with symbols removed; optionally a badge color in `getTechColor` (default is gray).
-- **Adding an endpoint**: a quest scene is one entry in the table in `api/[scene].ts`, not a new file. Each file in `api/` is a Vercel function and the Hobby plan allows 12 per deployment; going over fails the deployment. `vercel.json` applies the `image/svg+xml` content type and a 1-hour cache to everything under `/api/`.
+- **Adding an endpoint**: a quest scene is one entry in the table in `api/[scene].ts`, not a new file, and one in `SCENES` in `public/index.html`. Each file in `api/` is a Vercel function and the Hobby plan allows 12 per deployment; going over fails the deployment. `vercel.json` applies the `image/svg+xml` content type and a 1-hour cache to everything under `/api/`.
 
 ### Parameter handling
 
 - Handlers apply defaults with `||`, so `0` and empty strings become the default value.
 - Query values are interpolated into SVG markup. Pass text through `escapeXml` and colors through `normalizeColor` (invalid colors become `000000`).
-- `speed` is clamped to 1-5, although the UI slider goes to 10.
+- `speed` is clamped to 1-5.
 - The parse helpers, `escapeXml` and `normalizeColor` are duplicated per endpoint rather than shared, so apply fixes to both copies.

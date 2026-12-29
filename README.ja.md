@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-GitHubのプロフィールを、8ビットRPG風の画面にできます。ファミコン風に動くSVGを返すAPIで、READMEには普通の画像として貼るだけです。JavaScriptは使いません。
+GitHubのプロフィールを、8ビットRPG風の画面にできます。ファミコン風に動くSVGを返すAPIで、READMEには普通の画像として貼るだけです。JavaScriptは使いません。貼り付けるコードは、[生成ページ](https://famicom-profile-readmes.vercel.app/)のフォームで作れます。
 
 <p align="center">
   <picture><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=YOUR+NAME&amp;title=QUEST" width="768" alt="YOUR NAME QUEST" /></picture>
@@ -111,6 +111,8 @@ GitHubでは画像1枚にリンクを1つしか付けられないため、連絡
 **日本語だけにする場合**は、`LANGUAGE` と書かれたコマンドの行を削除します。**英語版も置く場合**は、[英語の完成例](examples/quest-profile/README.en.md)も `README.en.md` という名前で同じ場所に置きます。互いへのリンクは設定済みです。
 
 ### URLの書き方
+
+[生成ページ](https://famicom-profile-readmes.vercel.app/)を使うと、URLとREADME用のコードを自動で作れます。手で書いたり直したりするときは、次の表のとおりに書きます。
 
 | 書きたいもの                                     | 書き方                       |
 | ------------------------------------------------ | ---------------------------- |

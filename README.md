@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-Turn your GitHub profile into an 8-bit RPG. This API returns Famicom-style animated SVGs that you place in a README as ordinary images, with no JavaScript.
+Turn your GitHub profile into an 8-bit RPG. This API returns Famicom-style animated SVGs that you place in a README as ordinary images, with no JavaScript. The [generator](https://famicom-profile-readmes.vercel.app/) builds the code from a form.
 
 <p align="center">
   <picture><img src="https://famicom-profile-readmes.vercel.app/api/title?char=hero&amp;name=YOUR+NAME&amp;title=QUEST" width="768" alt="YOUR NAME QUEST" /></picture>
@@ -111,6 +111,8 @@ GitHub allows one link per image, so each contact is its own `/api/link` button.
 **One language or two?** For English only, delete the line with the `LANGUAGE` command. For both, also copy the [Japanese example](examples/quest-profile/README.md) as `README.ja.md`, and make the two `LANGUAGE` links point to `README.md` and `README.ja.md`.
 
 ### Writing the URLs
+
+The [generator](https://famicom-profile-readmes.vercel.app/) writes the URL and the README code for you. To write or edit a URL by hand:
 
 | To write                                             | Use                                      |
 | ---------------------------------------------------- | ---------------------------------------- |
