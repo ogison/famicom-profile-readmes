@@ -79,6 +79,7 @@ RPG-style screens meant to be stacked in one README; `examples/quest-profile/` s
 - **Adding a query param**: options interface and defaults in `src/lib/`, parsing in `api/`, `buildUrl()` and the form in `public/index.html`, and the README parameter table.
 - **Changing a quest scene's params, limits or defaults**: the scene's entry in `SCENES` in `public/index.html`, which builds its form, and the parameter tables in both READMEs. The form shows the API's defaults as placeholders, so the two must match.
 - **Adding a skill**: a checkbox in `public/index.html`; an entry in `getSkillIconName` if the skillicons.dev ID is not just the name lowercased with symbols removed; optionally a badge color in `getTechColor` (default is gray).
+- **Adding a font for `/api/typing`**: an option in `public/index.html`, and its letter widths in `src/lib/fontWidths.ts` unless it is monospace.
 - **Adding an endpoint**: a quest scene is one entry in the table in `api/[scene].ts`, not a new file, and one in `SCENES` in `public/index.html`. Each file in `api/` is a Vercel function and the Hobby plan allows 12 per deployment; going over fails the deployment. `vercel.json` applies the `image/svg+xml` content type and a 1-hour cache to everything under `/api/`.
 
 ### Parameter handling
